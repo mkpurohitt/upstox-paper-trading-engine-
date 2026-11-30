@@ -17,9 +17,14 @@ htmlcov/
 # node
 node_modules/
 .next/
-out/
+# build outputs, anchored so they never match source folders such as apps/web/src/app/(app)/build/
+/out/
+apps/*/out/
 dist/
-build/
+/build/
+apps/*/build/
+packages/*/build/
+services/*/build/
 coverage/
 .turbo/
 *.tsbuildinfo
