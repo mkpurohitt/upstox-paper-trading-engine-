@@ -2569,6 +2569,256 @@ export interface paths {
         patch: operations["update_alert_api_alerts__alert_id__patch"];
         trace?: never;
     };
+    "/api/agents/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Examples */
+        get: operations["examples_api_agents_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Agents */
+        get: operations["list_agents_api_agents_get"];
+        put?: never;
+        /** Create Agent */
+        post: operations["create_agent_api_agents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/desks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Desks */
+        get: operations["list_desks_api_agents_desks_get"];
+        put?: never;
+        /** Create Desk */
+        post: operations["create_desk_api_agents_desks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/desks/{desk_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Desk */
+        get: operations["get_desk_api_agents_desks__desk_id__get"];
+        /** Update Desk */
+        put: operations["update_desk_api_agents_desks__desk_id__put"];
+        post?: never;
+        /** Delete Desk */
+        delete: operations["delete_desk_api_agents_desks__desk_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/desks/{desk_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch Desk
+         * @description Launch every validated, idle agent of the desk on paper with its share of the desk's capital.
+         */
+        post: operations["launch_desk_api_agents_desks__desk_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent */
+        get: operations["get_agent_api_agents__agent_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Agent */
+        delete: operations["delete_agent_api_agents__agent_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Agent */
+        patch: operations["patch_agent_api_agents__agent_id__patch"];
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Journal */
+        get: operations["journal_api_agents__agent_id__journal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revise */
+        post: operations["revise_api_agents__agent_id__revise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revalidate
+         * @description Re-research and re-validate on fresh data (same thesis).
+         */
+        post: operations["revalidate_api_agents__agent_id__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch */
+        post: operations["launch_api_agents__agent_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause */
+        post: operations["pause_api_agents__agent_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume */
+        post: operations["resume_api_agents__agent_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop */
+        post: operations["stop_api_agents__agent_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents/{agent_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Now */
+        post: operations["review_now_api_agents__agent_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2602,6 +2852,215 @@ export interface components {
             last_login_at: string | null;
             /** Deletion Requested At */
             deletion_requested_at: string | null;
+        };
+        /** AgentCreate */
+        AgentCreate: {
+            /**
+             * Thesis
+             * @description your market view in plain English
+             */
+            thesis: string;
+            /** Name */
+            name?: string | null;
+            mandate?: components["schemas"]["MandateIn"];
+        };
+        /** AgentEventOut */
+        AgentEventOut: {
+            /** Id */
+            id: number;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Kind */
+            kind: string;
+            /** Level */
+            level: string;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        /** AgentLaunch */
+        AgentLaunch: {
+            /** Mode */
+            mode?: ("paper" | "notify") | null;
+            /**
+             * Acknowledge Risk
+             * @description user confirmed the risk disclosure
+             */
+            acknowledge_risk: boolean;
+            /**
+             * Accept Weak
+             * @description required to launch an agent whose validation was weak
+             * @default false
+             */
+            accept_weak?: boolean;
+        };
+        /** AgentOut */
+        AgentOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Thesis */
+            thesis: string;
+            /** Status */
+            status: string;
+            /** Confidence */
+            confidence: number;
+            /** Pnl */
+            pnl: number;
+            /** Deployment Id */
+            deployment_id?: number | null;
+            /** Strategy Id */
+            strategy_id?: number | null;
+            /** Backtest Id */
+            backtest_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Launched At */
+            launched_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Last Review At */
+            last_review_at?: string | null;
+            /**
+             * Direction
+             * @default
+             */
+            direction?: string;
+            /**
+             * Symbols
+             * @default []
+             */
+            symbols?: string[];
+            /**
+             * Mode
+             * @default paper
+             */
+            mode?: string;
+            /**
+             * Capital
+             * @default 0
+             */
+            capital?: number;
+            /** Drift Status */
+            drift_status?: string | null;
+            /** Spec */
+            spec: {
+                [key: string]: unknown;
+            };
+            /** Mandate */
+            mandate: {
+                [key: string]: unknown;
+            };
+            /** Research */
+            research: {
+                [key: string]: unknown;
+            };
+            /** Dsl */
+            dsl: {
+                [key: string]: unknown;
+            };
+            /** Rules Summary */
+            rules_summary: string;
+            /** Validation */
+            validation: {
+                [key: string]: unknown;
+            };
+            /** Review */
+            review: {
+                [key: string]: unknown;
+            };
+            /** Backtest Status */
+            backtest_status?: string | null;
+            /** Backtest Progress */
+            backtest_progress?: number | null;
+            /** Backtest Error */
+            backtest_error?: string | null;
+            /**
+             * Equity Curve
+             * @default []
+             */
+            equity_curve?: {
+                [key: string]: unknown;
+            }[];
+            /** Deployment Status */
+            deployment_status?: string | null;
+        };
+        /** AgentPatch */
+        AgentPatch: {
+            /** Name */
+            name?: string | null;
+            mandate?: components["schemas"]["MandatePatch"] | null;
+        };
+        /** AgentRevise */
+        AgentRevise: {
+            /** Thesis */
+            thesis: string;
+        };
+        /** AgentSummary */
+        AgentSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Thesis */
+            thesis: string;
+            /** Status */
+            status: string;
+            /** Confidence */
+            confidence: number;
+            /** Pnl */
+            pnl: number;
+            /** Deployment Id */
+            deployment_id?: number | null;
+            /** Strategy Id */
+            strategy_id?: number | null;
+            /** Backtest Id */
+            backtest_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Launched At */
+            launched_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Last Review At */
+            last_review_at?: string | null;
+            /**
+             * Direction
+             * @default
+             */
+            direction?: string;
+            /**
+             * Symbols
+             * @default []
+             */
+            symbols?: string[];
+            /**
+             * Mode
+             * @default paper
+             */
+            mode?: string;
+            /**
+             * Capital
+             * @default 0
+             */
+            capital?: number;
+            /** Drift Status */
+            drift_status?: string | null;
         };
         /** AlertIn */
         AlertIn: {
@@ -3235,6 +3694,70 @@ export interface components {
              */
             orders?: number;
         };
+        /** DeskIn */
+        DeskIn: {
+            /** Name */
+            name: string;
+            /**
+             * Allocation
+             * @default equal
+             * @enum {string}
+             */
+            allocation?: "equal" | "inverse_vol" | "confidence";
+            /**
+             * Capital
+             * @default 1000000
+             */
+            capital?: number;
+            /** Agent Ids */
+            agent_ids: number[];
+            /**
+             * Notes
+             * @default
+             */
+            notes?: string;
+        };
+        /** DeskLaunchResult */
+        DeskLaunchResult: {
+            /** Launched */
+            launched: number[];
+            /** Skipped */
+            skipped: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** DeskOut */
+        DeskOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Allocation */
+            allocation: string;
+            /** Capital */
+            capital: number;
+            /** Agent Ids */
+            agent_ids: number[];
+            /** Notes */
+            notes: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Agents
+             * @default []
+             */
+            agents?: components["schemas"]["AgentSummary"][];
+            /**
+             * Analysis
+             * @default {}
+             */
+            analysis?: {
+                [key: string]: unknown;
+            };
+        };
         /** DocumentOut */
         DocumentOut: {
             /** Id */
@@ -3636,6 +4159,57 @@ export interface components {
             /** Challenge Token */
             challenge_token?: string | null;
             token?: components["schemas"]["TokenOut"] | null;
+        };
+        /** MandateIn */
+        MandateIn: {
+            /**
+             * Capital
+             * @description ₹ the agent may deploy
+             * @default 500000
+             */
+            capital?: number;
+            /**
+             * Max Loss
+             * @description ₹ loss budget; the agent pauses itself when reached
+             */
+            max_loss?: number | null;
+            /**
+             * Mode
+             * @description paper = simulated fills, notify = signals only
+             * @default paper
+             * @enum {string}
+             */
+            mode?: "paper" | "notify";
+            /**
+             * Days
+             * @description term; the agent stops (and squares off) when it ends
+             * @default 30
+             */
+            days?: number;
+            /**
+             * Auto Pause
+             * @description pause when the thesis is invalidated
+             * @default true
+             */
+            auto_pause?: boolean;
+            /**
+             * Square Off On Stop
+             * @default true
+             */
+            square_off_on_stop?: boolean;
+        };
+        /** MandatePatch */
+        MandatePatch: {
+            /** Capital */
+            capital?: number | null;
+            /** Max Loss */
+            max_loss?: number | null;
+            /** Days */
+            days?: number | null;
+            /** Auto Pause */
+            auto_pause?: boolean | null;
+            /** Square Off On Stop */
+            square_off_on_stop?: boolean | null;
         };
         /** MarketDataIn */
         MarketDataIn: {
@@ -4913,6 +5487,15 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+        };
+        /** ThesisExample */
+        ThesisExample: {
+            /** Title */
+            title: string;
+            /** Thesis */
+            thesis: string;
+            /** Style */
+            style: string;
         };
         /** TimeCondition */
         TimeCondition: {
@@ -10530,6 +11113,618 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    examples_api_agents_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThesisExample"][];
+                };
+            };
+        };
+    };
+    list_agents_api_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentSummary"][];
+                };
+            };
+        };
+    };
+    create_agent_api_agents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_desks_api_agents_desks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOut"][];
+                };
+            };
+        };
+    };
+    create_desk_api_agents_desks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_desk_api_agents_desks__desk_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                desk_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_desk_api_agents_desks__desk_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                desk_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_desk_api_agents_desks__desk_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                desk_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_desk_api_agents_desks__desk_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                desk_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskLaunchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_api_agents__agent_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_api_agents__agent_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_agent_api_agents__agent_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    journal_api_agents__agent_id__journal_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                kind?: string | null;
+            };
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_api_agents__agent_id__revise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentRevise"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revalidate_api_agents__agent_id__validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_api_agents__agent_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentLaunch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_api_agents__agent_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_api_agents__agent_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_api_agents__agent_id__stop_post: {
+        parameters: {
+            query?: {
+                square_off?: boolean;
+            };
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_now_api_agents__agent_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
                 };
             };
             /** @description Validation Error */

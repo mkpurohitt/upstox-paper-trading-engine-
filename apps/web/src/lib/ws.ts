@@ -10,7 +10,7 @@ import { create } from "zustand";
 export type WsStatus = "idle" | "connecting" | "open" | "closed";
 export type Spec =
   | { channel: "ticks"; symbols: string[] }
-  | { channel: "orders" | "deployments" | "notifications" }
+  | { channel: "orders" | "deployments" | "notifications" | "agents" }
   | { channel: "backtest"; id: number }
   | { channel: "scanner"; name: string };
 
@@ -37,6 +37,8 @@ function keysFor(spec: Spec): string[] {
       return ["deploy:*"];
     case "notifications":
       return ["notify:*"];
+    case "agents":
+      return ["agent:*"];
     case "backtest":
       return [`backtest:${spec.id}`];
     case "scanner":
@@ -155,6 +157,7 @@ export class RealtimeClient {
     if (prefix === "orders") return { channel: "orders" };
     if (prefix === "deploy") return { channel: "deployments" };
     if (prefix === "notify") return { channel: "notifications" };
+    if (prefix === "agent") return { channel: "agents" };
     if (prefix === "backtest") return { channel: "backtest", id: Number(rest) };
     if (prefix === "scanner") return { channel: "scanner", name: rest };
     return null;

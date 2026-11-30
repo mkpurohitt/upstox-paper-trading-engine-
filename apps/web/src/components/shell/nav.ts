@@ -1,5 +1,6 @@
 import {
   Blocks,
+  Bot,
   Briefcase,
   CandlestickChart,
   LineChart,
@@ -24,6 +25,7 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { href: "/", label: "Copilot", icon: Sparkles, description: "AI research assistant", shortcut: "G H", mobile: true },
   { href: "/build", label: "Build", icon: Blocks, description: "Strategies & backtests", shortcut: "G B", mobile: true },
+  { href: "/agents", label: "Agents", icon: Bot, description: "Thesis agents & desks", shortcut: "G E", mobile: true },
   { href: "/deployments", label: "Live", icon: Radio, description: "Running strategies", shortcut: "G L" },
   { href: "/analysis/charts", label: "Charts", icon: CandlestickChart, description: "Charting terminal", shortcut: "G C" },
   { href: "/analysis", label: "Analysis", icon: LineChart, description: "Dashboards & scanners", shortcut: "G A", mobile: true },

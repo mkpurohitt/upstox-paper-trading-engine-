@@ -9,7 +9,7 @@ from algo_common.schemas.market import Quote
 from algo_common.timeutils import IST
 from algo_db.models import Deployment, Notification, Order, Strategy
 from market_data.mock import MockProvider
-from strategy_engine.live.bars import Bar, BarBuilder
+from strategy_engine.live.bars import Bar, BarBuilder, exchange_of
 from strategy_engine.live.runner import StrategyRunner, ledger_pnl
 
 
@@ -41,6 +41,21 @@ def test_bar_builder_buckets():
     assert done is not None and done.ts.strftime("%H:%M") == "09:15"
     assert (done.open, done.high, done.close, done.volume) == (100, 102, 102, 500)
     assert b.flush_if_due(t0 + timedelta(minutes=40)) is not None
+
+
+def test_bar_builder_follows_exchange_session():
+    assert exchange_of("MCX:CRUDEOIL26DECFUT") == "MCX" and exchange_of("NSE:SBIN") == "NSE"
+    mcx = BarBuilder("15m", "MCX")
+    # MCX opens at 09:00, so 09:07 belongs to the 09:00 bucket (NSE would clamp it to 09:15)
+    assert mcx.bucket_start(datetime(2026, 11, 16, 9, 7, tzinfo=IST)).strftime("%H:%M") == "09:00"
+    assert mcx.bucket_start(datetime(2026, 11, 16, 21, 40, tzinfo=IST)).strftime("%H:%M") == "21:30"
+    day = BarBuilder("1d", "MCX")
+    start = day.bucket_start(datetime(2026, 11, 16, 20, 0, tzinfo=IST))
+    assert (start.strftime("%H:%M"), day.bucket_end(start).strftime("%H:%M")) == ("09:00", "23:30")
+    # an NSE hourly bar that starts at 15:15 closes with the market at 15:30, not at 16:15
+    nse = BarBuilder("1h")
+    last = nse.bucket_start(datetime(2026, 11, 16, 15, 20, tzinfo=IST))
+    assert (last.strftime("%H:%M"), nse.bucket_end(last).strftime("%H:%M")) == ("15:15", "15:30")
 
 
 async def _deployment(db, user, mode: str) -> int:

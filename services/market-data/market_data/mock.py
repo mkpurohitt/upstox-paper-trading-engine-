@@ -22,7 +22,6 @@ import asyncio
 import hashlib
 import math
 import random
-import time as _time
 from collections import OrderedDict
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time, timedelta
@@ -84,6 +83,14 @@ from market_data.universe import (
 MINUTES = 375  # 09:15 -> 15:30
 FULL_PATH_DAYS = 260  # ~1 year of exact intraday paths
 MCX_MINUTES = 870  # 09:00 -> 23:30
+MCX_OPEN_T = time(9, 0)
+TICK = 0.05
+
+
+def _tick(v: float, scale: float = 1.0, tick: float | None = TICK) -> float:
+    """Scale a simulated price and snap it to the exchange tick (``tick=None`` keeps full precision)."""
+    v = float(v) * scale
+    return round(round(v / tick) * tick, 2) if tick else v
 
 
 def _seed(*parts: object) -> int:
@@ -223,7 +230,7 @@ class MockProvider(MarketDataProvider):
             gap = r.normal(0, sigma * 0.3)  # always drawn: keeps the stream aligned with _path
             o = prev[i] * math.exp(gap) if comp_open is None else float(comp_open[i])
             opens[i] = o
-            path = self._bridge(r, o, close[i], sigma, MINUTES)
+            path = self._bridge(r, o, close[i], sigma, self._session(asset)[1])
             highs[i] = max(path.max(), o)
             lows[i] = min(path.min(), o)
         daily = _Daily(days, opens, highs, lows, close, vols)
@@ -258,7 +265,7 @@ class MockProvider(MarketDataProvider):
         r = _rng("DAY", asset.symbol, d.toordinal())
         r.normal(0, 1)  # consume the gap draw (keeps the stream aligned with _daily_for)
         sigma = asset.vol / math.sqrt(252)
-        path = self._bridge(r, daily.open[i], daily.close[i], sigma, MINUTES)
+        path = self._bridge(r, daily.open[i], daily.close[i], sigma, self._session(asset)[1])
         if i < len(daily.dates) - FULL_PATH_DAYS:
             # older day: squeeze the path into the (approximate) daily range
             path = np.clip(path, daily.low[i], daily.high[i])
@@ -280,9 +287,15 @@ class MockProvider(MarketDataProvider):
             raise KeyError(f"unknown symbol {symbol}")
         return a
 
-    def _minute_index(self, now: datetime) -> int:
-        open_dt = datetime.combine(now.date(), NSE_OPEN, tzinfo=IST)
-        return int((now - open_dt).total_seconds() // 60)
+    @staticmethod
+    def _session(asset: Asset) -> tuple[time, int]:
+        """(session open, minutes in the session): MCX 09:00-23:30, NSE/BSE 09:15-15:30."""
+        return (MCX_OPEN_T, MCX_MINUTES) if asset.kind == "commodity" else (NSE_OPEN, MINUTES)
+
+    def _minute_index(self, now: datetime, asset: Asset | None = None) -> int:
+        open_t = self._session(asset)[0] if asset is not None else NSE_OPEN
+        open_dt = datetime.combine(now.astimezone(IST).date(), open_t, tzinfo=IST)
+        return int((now.astimezone(IST) - open_dt).total_seconds() // 60)
 
     def spot_at(self, asset: Asset, at: datetime) -> float:
         """Underlying price at an instant (past or present)."""
@@ -294,10 +307,10 @@ class MockProvider(MarketDataProvider):
             # weekend / holiday -> last close before
             j = len([x for x in daily.dates if x <= d]) - 1
             return float(daily.close[max(j, 0)])
-        m = self._minute_index(at)
+        m = self._minute_index(at, asset)
         if m < 0:
             return float(daily.close[i - 1]) if i else float(daily.open[i])
-        if m >= MINUTES:
+        if m >= self._session(asset)[1]:
             return float(daily.close[i])
         path = self._path(asset, d)
         assert path is not None
@@ -307,34 +320,33 @@ class MockProvider(MarketDataProvider):
 
     def _live_spot(self, asset: Asset) -> tuple[float, float]:
         """(ltp, previous close) right now."""
+        px, prev_close, _, _ = self._live_spot_with_prev_day(asset)
+        return px, prev_close
+
+    def _live_spot_with_prev_day(self, asset: Asset) -> tuple[float, float, date, date | None]:
+        """(ltp, previous close, the session that close belongs to, the closed session the ltp is from or None if live)."""
         now = now_ist()
         daily = self._daily_for(asset)
         d = now.date()
         i = daily.index_of(d)
         open_now = is_market_open(now, "MCX" if asset.kind == "commodity" else "NSE")
-        if i is not None and open_now and asset.kind != "commodity":
+        if i is not None and open_now:
             px = self.spot_at(asset, now)
             prev_close = float(daily.close[i - 1]) if i else px
+            prev_day = daily.dates[i - 1] if i else d
+            px_day: date | None = None
         else:
-            last = i if (i is not None and self._minute_index(now) >= MINUTES) else (
+            last = i if (i is not None and self._minute_index(now, asset) >= self._session(asset)[1]) else (
                 (i - 1) if i is not None else len([x for x in daily.dates if x <= d]) - 1
             )
             last = max(0, last)
             px = float(daily.close[last])
             prev_close = float(daily.close[last - 1]) if last else px
-        if not open_now:
-            # Outside trading hours the last traded price is the close: nothing moves (like a real terminal).
-            self._noise.pop(asset.symbol, None)
-            return px, prev_close
-        # Micro-noise between the minute-path points (mean reverting, bounded). It advances at most once per
-        # tick interval so concurrent reads (chain + quote) agree.
-        mono = _time.monotonic()
-        n, last = self._noise.get(asset.symbol, (0.0, 0.0))
-        if mono - last >= self._tick_interval * 0.9:
-            sigma = asset.vol / math.sqrt(252 * 375 * 60) * 3
-            n = max(-0.0025, min(0.0025, 0.92 * n + random.gauss(0, sigma)))
-            self._noise[asset.symbol] = (n, mono)
-        return px * (1 + n), prev_close
+            prev_day = daily.dates[last - 1] if last else daily.dates[last]
+            px_day = daily.dates[last]
+        # Live prices follow the same minute path the candles are built from (interpolated within the minute), so a
+        # tick never disagrees with the bars the server returns; outside trading hours the last price is the close.
+        return px, prev_close, prev_day, px_day
 
     # ------------------------------------------------------------------ derivatives pricing
     def iv_for(self, underlying: str, strike: float, spot: float, t_years: float, at: datetime | None = None) -> float:
@@ -357,6 +369,11 @@ class MockProvider(MarketDataProvider):
         term = 1 + 0.08 * math.exp(-t_years * 365 / 5)  # weekly expiries carry a small premium
         noise = 1 + (_seed("IV", und, round(strike, 2)) % 1000 - 500) / 50_000
         return float(max(base * 0.6, min(base * 3.0, base * smile * term * noise)))
+
+    @staticmethod
+    def _settle_at(d: date, exchange: str = "NSE") -> datetime:
+        """The moment a session's closing derivative price is struck (the session close)."""
+        return datetime.combine(d, time(23, 30) if exchange == "MCX" else time(15, 30), tzinfo=IST)
 
     def _expiry_dt(self, d: date, exchange: str = "NSE") -> datetime:
         close = time(23, 30) if exchange == "MCX" else time(15, 30)
@@ -481,22 +498,30 @@ class MockProvider(MarketDataProvider):
         bse_factor = 1.0
         if p.exchange == "BSE" and not p.is_derivative:
             bse_factor = 1 + ((_seed("BSEDIFF", p.tradingsymbol, now_ist().date()) % 1000) - 500) / 1_000_000
+        # Cash prices are snapped to the tick (after the BSE premium) exactly the way quotes are, so the last candle and
+        # the live quote show the same number. Derivatives are priced from the full-precision underlying instead.
+        scale, tick = (bse_factor, TICK) if not p.is_derivative else (1.0, None)
         if interval in (Interval.D1, Interval.W1):
-            spot = self._daily_candles(asset, start.date(), end.date())
+            spot = self._daily_candles(asset, start.date(), end.date(), scale, tick)
             if interval == Interval.W1:
                 spot = self._resample_weekly(spot)
         else:
-            spot = self._intraday_candles(asset, interval, start, end)
+            spot = self._intraday_candles(asset, interval, start, end, scale, tick)
         if not p.is_derivative:
-            if bse_factor != 1.0:
-                return [c.model_copy(update={k: getattr(c, k) * bse_factor for k in ("open", "high", "low", "close")}) for c in spot]
             return spot
         out: list[Candle] = []
+        now = now_ist()
         for c in spot:
-            at = c.ts if interval not in (Interval.D1, Interval.W1) else datetime.combine(c.ts.astimezone(IST).date(), time(15, 29), tzinfo=IST)
+            if interval in (Interval.D1, Interval.W1):
+                at = at_close = min(now, self._settle_at(c.ts.astimezone(IST).date(), p.exchange))
+            else:
+                # open/high/low are struck at the bar's start; the close at its end (or now, for the forming bar),
+                # so the last bar's close equals the live quote
+                at = c.ts
+                at_close = min(now, c.ts + timedelta(minutes=interval.minutes), self._settle_at(c.ts.astimezone(IST).date(), p.exchange))
             vals = []
-            for px in (c.open, c.high, c.low, c.close):
-                v, _ = self.price_derivative(p, px, at)
+            for px, when in ((c.open, at), (c.high, at), (c.low, at), (c.close, at_close)):
+                v, _ = self.price_derivative(p, px, when)
                 vals.append(v)
             hi, lo = max(vals), min(vals)
             oi, _ = (0.0, 0.0)
@@ -504,11 +529,11 @@ class MockProvider(MarketDataProvider):
                 step = strike_step(p.underlying or "", c.close)
                 oi, _ = self._oi(p.underlying or "", p.expiry, p.strike, c.close, step, p.option_type or "CE", at.date())
             vol = c.volume * 0.05 if c.volume else (oi * 3.0 * interval.minutes / MINUTES if oi else 0.0)
-            out.append(Candle(ts=c.ts, open=round(vals[0], 2), high=round(hi, 2), low=round(lo, 2), close=round(vals[3], 2),
+            out.append(Candle(ts=c.ts, open=_tick(vals[0]), high=_tick(hi), low=_tick(lo), close=_tick(vals[3]),
                               volume=round(vol), oi=oi or None))
         return out
 
-    def _daily_candles(self, asset: Asset, start: date, end: date) -> list[Candle]:
+    def _daily_candles(self, asset: Asset, start: date, end: date, scale: float = 1.0, tick: float | None = TICK) -> list[Candle]:
         d = self._daily_for(asset)
         now = now_ist()
         out = []
@@ -516,8 +541,8 @@ class MockProvider(MarketDataProvider):
             if day < start or day > end:
                 continue
             o, h, lo, c, v = d.open[i], d.high[i], d.low[i], d.close[i], d.volume[i]
-            if day == now.date() and self._minute_index(now) < MINUTES and asset.kind != "commodity":
-                m = self._minute_index(now)
+            if day == now.date() and self._minute_index(now, asset) < self._session(asset)[1]:
+                m = self._minute_index(now, asset)
                 if m < 0:
                     continue
                 path = self._path(asset, day)
@@ -525,9 +550,10 @@ class MockProvider(MarketDataProvider):
                 seg = path[: m + 1]
                 c = self.spot_at(asset, now)
                 h, lo = max(o, seg.max(), c), min(o, seg.min(), c)
-                v = v * (m + 1) / MINUTES
+                v = v * (m + 1) / self._session(asset)[1]
             ts = datetime.combine(day, time(9, 15), tzinfo=IST).astimezone(UTC)
-            out.append(Candle(ts=ts, open=round(o, 2), high=round(h, 2), low=round(lo, 2), close=round(c, 2), volume=round(v)))
+            out.append(Candle(ts=ts, open=_tick(o, scale, tick), high=_tick(h, scale, tick), low=_tick(lo, scale, tick),
+                              close=_tick(c, scale, tick), volume=round(v)))
         return out
 
     @staticmethod
@@ -545,12 +571,15 @@ class MockProvider(MarketDataProvider):
                 out.append(c.model_copy())
         return out
 
-    def _intraday_candles(self, asset: Asset, interval: Interval, start: datetime, end: datetime) -> list[Candle]:
+    def _intraday_candles(self, asset: Asset, interval: Interval, start: datetime, end: datetime, scale: float = 1.0,
+                          tick: float | None = TICK) -> list[Candle]:
         step = interval.minutes
+        open_t, session = self._session(asset)
         daily = self._daily_for(asset)
         out: list[Candle] = []
         now = now_ist()
-        sigma_min = asset.vol / math.sqrt(252 * MINUTES)
+        sigma_min = asset.vol / math.sqrt(252 * session)
+        vol_shape = 0.6 + 1.4 * np.linspace(-1, 1, session) ** 2
         for day in daily.dates:
             if day < start.date() or day > end.date():
                 continue
@@ -558,26 +587,37 @@ class MockProvider(MarketDataProvider):
             path = self._path(asset, day)
             if path is None or i is None:
                 continue
-            limit = MINUTES
+            limit = session
             if day == now.date():
-                limit = max(0, min(MINUTES, self._minute_index(now)))
-            vol_profile = 0.6 + 1.4 * np.linspace(-1, 1, MINUTES) ** 2
-            vol_profile = vol_profile / vol_profile.sum() * daily.volume[i]
+                m = self._minute_index(now, asset)
+                if m < 0:
+                    continue
+                if m < session:
+                    # include the forming minute, closing at the live price, so the last bar agrees with quotes/ticks
+                    limit = m + 1
+                    path = path.copy()
+                    path[m] = self.spot_at(asset, now)
+            vol_profile = vol_shape / vol_shape.sum() * daily.volume[i]
             r = _rng("WICK", asset.symbol, day.toordinal())
-            wick = np.abs(r.standard_normal((MINUTES, 2))) * sigma_min * 0.6
+            wick = np.abs(r.standard_normal((session, 2))) * sigma_min * 0.6
             for b in range(0, limit, step):
                 e = min(b + step, limit)
                 o = daily.open[i] if b == 0 else path[b - 1]
                 seg = path[b:e]
                 c = seg[-1]
-                h = max(o, seg.max()) * (1 + wick[b:e, 0].max())
-                lo = min(o, seg.min()) * (1 - wick[b:e, 1].max())
-                ts = datetime.combine(day, NSE_OPEN, tzinfo=IST) + timedelta(minutes=b)
+                # synthetic wicks only on completed minutes (the forming minute has traded exactly at the live price)
+                forming = day == now.date() and e == limit and limit < session
+                wend = e - 1 if forming else e
+                wk_hi = float(wick[b:wend, 0].max()) if wend > b else 0.0
+                wk_lo = float(wick[b:wend, 1].max()) if wend > b else 0.0
+                h = max(o, seg.max()) * (1 + wk_hi)
+                lo = min(o, seg.min()) * (1 - wk_lo)
+                ts = datetime.combine(day, open_t, tzinfo=IST) + timedelta(minutes=b)
                 if ts < start or ts > end:
                     continue
                 out.append(Candle(
-                    ts=ts.astimezone(UTC), open=round(float(o), 2), high=round(float(h), 2), low=round(float(lo), 2),
-                    close=round(float(c), 2), volume=round(float(vol_profile[b:e].sum())),
+                    ts=ts.astimezone(UTC), open=_tick(o, scale, tick), high=_tick(max(h, c), scale, tick),
+                    low=_tick(min(lo, c), scale, tick), close=_tick(c, scale, tick), volume=round(float(vol_profile[b:e].sum())),
                 ))
         return out
 
@@ -595,10 +635,10 @@ class MockProvider(MarketDataProvider):
         p = parse(symbol)
         asset = self._asset(symbol)
         now = now_ist()
-        spot, prev_spot = self._live_spot(asset)
+        spot, prev_spot, prev_day, px_day = self._live_spot_with_prev_day(asset)
         daily = self._daily_for(asset)
         i = daily.index_of(now.date())
-        if i is None or (self._minute_index(now) < 0 and asset.kind != "commodity"):
+        if i is None or self._minute_index(now, asset) < 0:
             last = len([x for x in daily.dates if x <= now.date()]) - 1
             if i is not None:
                 last = i - 1
@@ -606,24 +646,26 @@ class MockProvider(MarketDataProvider):
             vol = daily.volume[last]
         else:
             o, h, lo = daily.open[i], daily.high[i], daily.low[i]
-            m = self._minute_index(now)
-            if 0 <= m < MINUTES:
+            m = self._minute_index(now, asset)
+            if 0 <= m < self._session(asset)[1]:
                 path = self._path(asset, now.date())
                 assert path is not None
                 seg = path[: m + 1]
                 h, lo = max(o, seg.max(), spot), min(o, seg.min(), spot)
-                vol = daily.volume[i] * (m + 1) / MINUTES
+                vol = daily.volume[i] * (m + 1) / self._session(asset)[1]
             else:
                 vol = daily.volume[i]
         greeks = None
         name = asset.name
         oi = None
         if p.is_derivative:
-            ltp, greeks = self.price_derivative(p, spot, now)
-            prev, _ = self.price_derivative(p, prev_spot, now - timedelta(days=1))
-            o_, _ = self.price_derivative(p, o, now)
-            h_, _ = self.price_derivative(p, h if p.option_type != "PE" else lo, now)
-            l_, _ = self.price_derivative(p, lo if p.option_type != "PE" else h, now)
+            # once the session is over the last price is the closing print (no overnight/weekend decay), matching the bars
+            at = now if px_day is None else min(now, self._settle_at(px_day, p.exchange))
+            ltp, greeks = self.price_derivative(p, spot, at)
+            prev, _ = self.price_derivative(p, prev_spot, self._settle_at(prev_day, p.exchange))
+            o_, _ = self.price_derivative(p, o, at)
+            h_, _ = self.price_derivative(p, h if p.option_type != "PE" else lo, at)
+            l_, _ = self.price_derivative(p, lo if p.option_type != "PE" else h, at)
             o, h, lo = o_, max(h_, ltp, o_), min(l_, ltp, o_)
             vol = vol * 0.05
             name = f"{p.underlying} {p.expiry:%d %b}" + (f" {p.strike:g} {p.option_type}" if p.is_option else " FUT")
@@ -636,8 +678,9 @@ class MockProvider(MarketDataProvider):
             if p.exchange == "BSE":
                 f = 1 + ((_seed("BSEDIFF", p.tradingsymbol, now.date()) % 1000) - 500) / 1_000_000
                 ltp, prev, o, h, lo = ltp * f, prev * f, o * f, h * f, lo * f
-        tick = 0.05
-        ltp = round(round(ltp / tick) * tick, 2)
+        tick = TICK
+        # open/high/low/previous close use the same tick as the candles, so a quote and the daily bar always agree
+        ltp, o, h, lo, prev = _tick(ltp), _tick(o), _tick(h), _tick(lo), _tick(prev)
         change = ltp - prev
         bids: list[DepthLevel] = []
         asks: list[DepthLevel] = []
@@ -649,8 +692,8 @@ class MockProvider(MarketDataProvider):
                 asks.append(DepthLevel(price=round(ltp + spread * (k + 1), 2), quantity=qty, orders=max(1, qty // 40)))
         hist = daily.close[-252:]
         return Quote(
-            symbol=symbol, name=name, ts=now.astimezone(UTC), ltp=ltp, open=round(o, 2), high=round(max(h, ltp), 2),
-            low=round(min(lo, ltp), 2), close=round(prev, 2), change=round(change, 2),
+            symbol=symbol, name=name, ts=now.astimezone(UTC), ltp=ltp, open=o, high=max(h, ltp), low=min(lo, ltp), close=prev,
+            change=round(change, 2),
             change_pct=round(change / prev * 100, 2) if prev else 0.0, volume=round(vol), oi=oi,
             bid=bids[0].price if bids else None, ask=asks[0].price if asks else None, bids=bids, asks=asks,
             greeks=greeks, avg_price=round((o + h + lo + ltp) / 4, 2),

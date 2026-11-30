@@ -36,7 +36,7 @@ from market_data.symbols import option_symbol
 from strategy_engine.backtest.pairs import rolling_hedge, spread_zscore
 from strategy_engine.data import candles_to_frame
 from strategy_engine.dsl import StrategyDSL
-from strategy_engine.live.bars import Bar, BarBuilder
+from strategy_engine.live.bars import Bar, BarBuilder, exchange_of
 from strategy_engine.signals import generate_signals, warmup_bars
 
 log = get_logger("runner")
@@ -89,7 +89,7 @@ class StrategyRunner:
         for sym in dsl.symbols:
             candles = await self.provider.candles(sym, Interval(tf), end - timedelta(days=days), end)
             self.frames[sym] = candles_to_frame(candles).tail(max(n, 300))
-            self.builders[sym] = BarBuilder(tf)
+            self.builders[sym] = BarBuilder(tf, exchange_of(sym))
         self._tick_symbols = set(dsl.symbols)
         await self.log("info", f"Runner started ({self.mode}) on {', '.join(dsl.symbols)} [{tf}]")
 

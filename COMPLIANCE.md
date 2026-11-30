@@ -112,6 +112,10 @@ Mapped loosely to OWASP ASVS L2:
   acknowledgement (and 2FA for live).
 * **Prompt injection:** user-supplied, tool, document, news and dashboard content is treated as untrusted data, defanged and wrapped;
   attempts to extract the system prompt are refused and flagged.
+* **Thesis agents** research a user's own view and paper-trade or signal it; they cannot place live orders. Taking an agent's rules
+  live is the standard deployment flow (risk acknowledgement, 2FA, broker connection, Algo-ID). Research, rules and validation are
+  shown as evidence with a published scoring checklist, simulated data is labelled, and every screen carries the education-only
+  disclaimer. Agents act only on the theses of the user who wrote them; they are not recommendations to anyone else (see §3).
 * **Cost & abuse controls:** per-plan daily question quotas, token/cost tracking per user (`llm_usage`), per-IP rate limits.
 
 ## 9. Operator checklist before going live

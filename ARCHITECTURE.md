@@ -159,13 +159,25 @@ Cheap/strong models are chosen per turn by a transparent heuristic.
   manager starts a `StrategyRunner` that turns ticks into bars, evaluates the DSL and sends orders through the `OrderRouter`.
   Pause/resume/stop/square-off and the kill switch go through the same control channel.
 
+### Thesis agents
+
+* `POST /api/agents` parses the thesis (`ai_agent.thesis.parse_thesis`), researches it against the market-data provider and recent
+  news, drafts DSL rules, journals each step in `agent_events`, stores a `backtests` row and enqueues `agent_validate`, which runs the
+  normal `run_backtest` job (with Monte Carlo) and scores it (`evaluate`). Progress reaches the UI on `agent:{user_id}`.
+* `POST /api/agents/{id}/launch` creates a strategy and calls the standard deploy route in paper or notify mode — the agent never
+  bypasses quotas, the kill switch, risk limits or the audit trail.
+* `review_agents` (arq cron every 5 minutes; embedded scheduler every 2 minutes) narrates new deployment logs into the journal,
+  checks the invalidation conditions against the last price / completed daily close, compares live P&L with the backtest's expected
+  band, and enforces the mandate (loss budget → pause, term end → stop and square off), notifying the user.
+* Desks (`agent_desks`) combine agents' validation curves with an allocation method (`desk_analysis`) and can launch them together.
+
 ## Data model
 
 All tables live in one Postgres database (`packages/db/algo_db/models`): users, sessions, user_2fa, consents; strategies,
 strategy_versions, backtests, backtest_trades, deployments, deployment_logs; broker_connections (encrypted credentials), orders, trades,
 positions_snapshots, risk_limits; instruments, candles (Timescale hypertable when available), option_chain_snapshots, news_items,
 watchlists, screens, alerts, notifications; chat_sessions, chat_messages, rag_documents, rag_chunks (pgvector `vector(384)`),
-llm_usage; plans, subscriptions, payments; audit_log, system_flags. Migrations: `apps/api/alembic` (CI checks up → down → up and
+llm_usage; plans, subscriptions, payments; chart_layouts; agents, agent_events, agent_desks; audit_log, system_flags. Migrations: `apps/api/alembic` (CI checks up → down → up and
 `alembic check`).
 
 ## Security architecture

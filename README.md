@@ -30,6 +30,18 @@ RSI mean reversion, Supertrend + ADX, opening range breakout.
 Indian charges (STT, exchange, SEBI, stamp duty, GST, brokerage), slippage, freeze-quantity slicing, metrics (CAGR, Sharpe, Sortino,
 Calmar, drawdown, win rate, profit factor…), grid/random optimisation and walk-forward with overfitting warnings, and Monte Carlo.
 
+**Agents** — write a market view in plain English ("Bank Nifty will rally into the budget; invalidate if it closes below 55,000")
+and an agent takes it through a transparent pipeline: it reads the view (direction, instruments, horizon, the condition that would
+prove it wrong), **researches** it (trend, momentum, 200-day trend, RSI, ADX, realised vs implied volatility, put-call ratio, recent
+news — each item marked *supports* / *contradicts*), drafts **rules** in the strategy DSL (long-only cash, intraday shorts, defined-risk
+option spreads, iron condors or straddles depending on the view), **validates** them with a backtest plus in-sample/out-of-sample split
+and a 500-path Monte Carlo into a 0–100 confidence score, and — after you launch it — **paper-trades or signals** it under a mandate
+(capital, loss budget, term). While it runs it narrates every decision in a plain-English journal, compares live P&L with what the
+backtest implied (drift), pauses itself when the thesis is invalidated or the loss budget is used, and stops when its term ends.
+**Desks** combine agents into a portfolio (equal, inverse-volatility or confidence weights) with a combined equity curve, correlation
+matrix and diversification ratio, and launch them together. Agents never trade real money on their own: going live is the normal
+deploy flow with 2FA.
+
 **Live** — paper, live (2FA + step-up code) or notify-only deployments; per-deployment risk limits; logs, orders and P&L streaming;
 pause, resume, square-off and stop; a paper-trading desk; a user kill switch and a platform kill switch.
 

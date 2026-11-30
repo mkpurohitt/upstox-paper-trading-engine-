@@ -14,6 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from algo_common.timeutils import utcnow
 from algo_db.audit import audit
 from algo_db.models import (
+    Agent,
+    AgentDesk,
+    AgentEvent,
     Alert,
     BrokerConnection,
     ChartLayout,
@@ -40,6 +43,9 @@ async def purge_user(db: AsyncSession, user: User) -> dict[str, int]:
         ("notifications", Notification.__table__.delete().where(Notification.user_id == uid)),
         ("watchlists", Watchlist.__table__.delete().where(Watchlist.user_id == uid)),
         ("chart_layouts", ChartLayout.__table__.delete().where(ChartLayout.user_id == uid)),
+        ("agent_events", AgentEvent.__table__.delete().where(AgentEvent.agent_id.in_(select(Agent.id).where(Agent.user_id == uid)))),
+        ("agents", Agent.__table__.delete().where(Agent.user_id == uid)),
+        ("agent_desks", AgentDesk.__table__.delete().where(AgentDesk.user_id == uid)),
         ("alerts", Alert.__table__.delete().where(Alert.user_id == uid)),
         ("screens", Screen.__table__.delete().where(Screen.user_id == uid)),
         ("sessions", UserSession.__table__.delete().where(UserSession.user_id == uid)),

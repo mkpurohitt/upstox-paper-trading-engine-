@@ -211,3 +211,57 @@ async def test_upstox_prev_close_and_feed_fallback_to_polling(monkeypatch):
     assert batch[0].symbol == "NSE:RELIANCE" and batch[0].ltp == 1521.0 and batch[0].close == 1500.0
     await gen.aclose()
     await p.close()
+
+
+async def test_mock_mcx_trades_its_own_session_and_bse_respects_tick():
+    p = MockProvider()
+    d = now_ist().date() - timedelta(days=7)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    s0 = datetime.combine(d, datetime.min.time(), tzinfo=IST)
+    crude = await p.candles("MCX:CRUDEOIL", Interval.M1, s0, s0 + timedelta(days=1))
+    if crude:  # a trading day (holiday calendars can drop one)
+        assert len(crude) == 870
+        assert crude[0].ts.astimezone(IST).strftime("%H:%M") == "09:00"
+        assert crude[-1].ts.astimezone(IST).strftime("%H:%M") == "23:29"
+    bse = await p.candles("BSE:RELIANCE", Interval.D1, s0 - timedelta(days=60), s0 + timedelta(days=1))
+    assert bse
+    for c in bse:
+        for v in (c.open, c.high, c.low, c.close):
+            assert abs(round(v / 0.05) * 0.05 - v) < 1e-6, v
+
+
+async def test_mock_quote_matches_candles_while_market_is_open(monkeypatch):
+    import market_data.mock as mock_mod
+
+    frozen = datetime(2026, 11, 25, 11, 7, 30, tzinfo=IST)  # a Wednesday mid-session
+    monkeypatch.setattr(mock_mod, "now_ist", lambda: frozen)
+    p = MockProvider()
+    q = (await p.quotes(["NSE:RELIANCE"]))["NSE:RELIANCE"]
+    s0 = datetime.combine(frozen.date(), datetime.min.time(), tzinfo=IST)
+    m1 = await p.candles("NSE:RELIANCE", Interval.M1, s0, frozen)
+    m5 = await p.candles("NSE:RELIANCE", Interval.M5, s0, frozen)
+    # the forming minute is included and closes at the live price, so every timeframe shows the same last price
+    assert m1[-1].ts.astimezone(IST).strftime("%H:%M") == "11:07"
+    assert math.isclose(m1[-1].close, q.ltp, rel_tol=1e-9)
+    assert math.isclose(m5[-1].close, q.ltp, rel_tol=1e-9)
+    d1 = await p.candles("NSE:RELIANCE", Interval.D1, s0 - timedelta(days=10), frozen)
+    assert math.isclose(d1[-1].close, q.ltp, rel_tol=1e-9) and math.isclose(d1[-2].close, q.close, rel_tol=1e-9)
+    assert math.isclose(d1[-1].high, q.high, rel_tol=1e-9) and math.isclose(d1[-1].low, q.low, rel_tol=1e-9)
+    bq = (await p.quotes(["BSE:RELIANCE"]))["BSE:RELIANCE"]
+    b1 = await p.candles("BSE:RELIANCE", Interval.M1, s0, frozen)
+    assert math.isclose(b1[-1].close, bq.ltp, rel_tol=1e-9)
+    for c in m1:
+        assert c.low <= min(c.open, c.close) + 1e-9 and c.high >= max(c.open, c.close) - 1e-9
+
+
+async def test_search_understands_multi_word_queries():
+    p = MockProvider()
+    futs = await p.search("NIFTY FUT", limit=8)
+    assert futs and all(i.instrument_type.value == "FUT" for i in futs)
+    nifty = [i for i in futs if i.tradingsymbol.startswith("NIFTY")]
+    assert nifty and futs[: len(nifty)] == nifty  # exact-prefix matches (NIFTY) before BANKNIFTY/FINNIFTY
+    assert [i.expiry for i in nifty] == sorted(i.expiry for i in nifty)  # nearest expiry first, not alphabetical
+    calls = await p.search("reliance call", limit=5)
+    assert calls and all(i.instrument_type.value == "CE" and "RELIANCE" in i.tradingsymbol for i in calls)
+    assert (await p.search("RELIANCE", limit=1))[0].tradingsymbol == "RELIANCE"

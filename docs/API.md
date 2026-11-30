@@ -331,6 +331,31 @@ Legend: 🔓 public · 👤 signed-in user · 🛡 admin only. Generated from th
 | 🛡 | `GET` | `/api/admin/users` | Users |
 | 🛡 | `PATCH` | `/api/admin/users/{user_id}` | Patch User |
 
+### Agents
+
+| | Method | Path | Description |
+|---|---|---|---|
+| 👤 | `GET` | `/api/agents` | List Agents |
+| 👤 | `POST` | `/api/agents` | Create Agent |
+| 👤 | `GET` | `/api/agents/desks` | List Desks |
+| 👤 | `POST` | `/api/agents/desks` | Create Desk |
+| 👤 | `DELETE` | `/api/agents/desks/{desk_id}` | Delete Desk |
+| 👤 | `GET` | `/api/agents/desks/{desk_id}` | Get Desk |
+| 👤 | `PUT` | `/api/agents/desks/{desk_id}` | Update Desk |
+| 👤 | `POST` | `/api/agents/desks/{desk_id}/launch` | Launch every validated, idle agent of the desk on paper with its share of the desk's capital. |
+| 👤 | `GET` | `/api/agents/examples` | Examples |
+| 👤 | `DELETE` | `/api/agents/{agent_id}` | Delete Agent |
+| 👤 | `GET` | `/api/agents/{agent_id}` | Get Agent |
+| 👤 | `PATCH` | `/api/agents/{agent_id}` | Patch Agent |
+| 👤 | `GET` | `/api/agents/{agent_id}/journal` | Journal |
+| 👤 | `POST` | `/api/agents/{agent_id}/launch` | Launch |
+| 👤 | `POST` | `/api/agents/{agent_id}/pause` | Pause |
+| 👤 | `POST` | `/api/agents/{agent_id}/resume` | Resume |
+| 👤 | `POST` | `/api/agents/{agent_id}/review` | Review Now |
+| 👤 | `POST` | `/api/agents/{agent_id}/revise` | Revise |
+| 👤 | `POST` | `/api/agents/{agent_id}/stop` | Stop |
+| 👤 | `POST` | `/api/agents/{agent_id}/validate` | Re-research and re-validate on fresh data (same thesis). |
+
 ### Alerts
 
 | | Method | Path | Description |
@@ -352,4 +377,4 @@ Legend: 🔓 public · 👤 signed-in user · 🛡 admin only. Generated from th
 | 👤 | `PUT` | `/api/charts/layouts/{layout_id}` | Update Layout |
 | 👤 | `GET` | `/api/charts/source` | Source |
 
-_177 operations across 148 paths._
+_197 operations across 162 paths._

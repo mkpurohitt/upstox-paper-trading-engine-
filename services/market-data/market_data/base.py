@@ -24,15 +24,33 @@ class MarketDataProvider(ABC):
     async def instruments(self, exchange: str | None = None) -> list[Instrument]: ...
 
     async def search(self, query: str, limit: int = 20) -> list[Instrument]:
+        """Rank instruments for a free-text query.
+
+        One word ranks by how well it matches the trading symbol or name. Several words must all match (symbol,
+        name or kind), so "NIFTY FUT", "NIFTY DEC FUT" and "NIFTY 26000 CE" find futures and options. Cash and
+        index instruments come before derivatives, and derivatives are ordered by nearest expiry.
+        """
+        import re
+
         q = query.strip().upper()
         if not q:
             return []
+        tokens = [t for t in re.split(r"[\s,:/]+", q) if t]
+        kind_words = {"FUT": {"FUT"}, "FUTURE": {"FUT"}, "FUTURES": {"FUT"}, "OPT": {"CE", "PE"}, "OPTION": {"CE", "PE"},
+                      "OPTIONS": {"CE", "PE"}, "CALL": {"CE"}, "PUT": {"PE"}, "EQ": {"EQ"}, "INDEX": {"INDEX"}}
         items = await self.instruments()
-        scored: list[tuple[int, Instrument]] = []
+        scored: list[tuple[int, date, float, Instrument]] = []
         for ins in items:
             ts = ins.tradingsymbol.upper()
             name = ins.name.upper()
-            if ts == q:
+            itype = ins.instrument_type.value
+            if len(tokens) > 1:
+                hay = f"{ts} {name}"
+                if not all(t in hay or itype in kind_words.get(t, set()) for t in tokens):
+                    continue
+                first = tokens[0]
+                score = 0 if ts.startswith(first) else 3 if first in ts else 6
+            elif ts == q:
                 score = 0
             elif ts.startswith(q):
                 score = 1 + len(ts) // 10
@@ -43,10 +61,10 @@ class MarketDataProvider(ABC):
             else:
                 continue
             # prefer cash/index over derivatives for the same match quality
-            score += {"INDEX": 0, "EQ": 0, "FUT": 2, "CE": 3, "PE": 3}.get(ins.instrument_type.value, 4)
-            scored.append((score, ins))
-        scored.sort(key=lambda x: (x[0], x[1].tradingsymbol))
-        return [i for _, i in scored[:limit]]
+            score += {"INDEX": 0, "EQ": 0, "FUT": 2, "CE": 3, "PE": 3}.get(itype, 4)
+            scored.append((score, ins.expiry or date.min, ins.strike or 0.0, ins))
+        scored.sort(key=lambda x: (x[0], x[1], x[2], x[3].tradingsymbol))
+        return [i for *_, i in scored[:limit]]
 
     async def instrument(self, symbol: str) -> Instrument | None:
         for ins in await self.instruments():

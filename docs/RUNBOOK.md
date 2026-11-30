@@ -68,6 +68,7 @@ page. Every engage/release is in the audit log (`killswitch.global`).
 | Refresh news now | Admin → Overview → *Refresh news now* (otherwise every 15 minutes). |
 | Review black-box listings | Admin → RA reviews. Verify the RA number on the SEBI intermediaries register before approving. |
 | Change a user's plan / role | Admin → Users. All changes are audited. |
+| Agent reviews | Automatic: `review_agents` runs every 5 minutes (2 minutes in dev-lite) and narrates new decisions, checks invalidation, drift, loss budget and term for running agents. Users can force one with *Review now*; if reviews stop, check the worker logs for `agents.review_failed`. |
 | Account deletions | Automatic: `purge_deleted_accounts` runs daily and erases personal data 7 days after a request. |
 | Update statutory charges | Edit the effective-dated regimes in `services/broker-gateway/broker_gateway/costs.py` (or set overrides) when a Finance Act or exchange circular changes rates. |
 

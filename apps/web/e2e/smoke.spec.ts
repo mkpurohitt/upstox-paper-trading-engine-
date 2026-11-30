@@ -83,6 +83,26 @@ test.describe("workspace pages", () => {
     await expect(page.getByText("EMA 9/21 crossover").first()).toBeVisible({ timeout: 60_000 });
   });
 
+  test("agents: thesis -> research -> validation, then the launch dialog", async ({ authed: page }) => {
+    await page.goto("/agents");
+    await page.getByRole("button", { name: /Buy the dip/ }).click();
+    await expect(page.getByLabel("Your thesis")).toHaveValue(/Reliance and TCS/);
+    await page.getByRole("button", { name: /Research & validate/ }).click();
+    await expect(page).toHaveURL(/\/agents\/\d+$/, { timeout: 60_000 });
+    await expect(page.getByText("Research brief")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Ready|Weak evidence/, { timeout: 90_000 });
+    await page.getByRole("tab", { name: /^Validation/ }).click();
+    await expect(page.getByLabel("Validation checks").locator("li").first()).toBeVisible();
+    await page.getByRole("tab", { name: /^Journal/ }).click();
+    await expect(page.getByText("Drafted the rules")).toBeVisible();
+    await page.getByRole("button", { name: /^Launch$/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: /Launch/ })).toBeDisabled();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await page.goto("/agents?tab=desks");
+    await expect(page.getByRole("button", { name: /New desk/ }).first()).toBeVisible();
+  });
+
   test("live page shows the paper trading desk", async ({ authed: page }) => {
     await page.goto("/deployments");
     await page.getByRole("tab", { name: /Paper trading desk/ }).click();

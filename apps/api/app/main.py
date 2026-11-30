@@ -36,7 +36,7 @@ def _register_optional_routers(app: FastAPI) -> None:
 
     for name in (
         "market", "strategies", "backtests", "brokers", "orders", "deployments", "risk",
-        "analysis", "ai", "rag", "news", "portfolio", "billing", "account", "admin", "watchlists", "charts", "alerts",
+        "analysis", "ai", "rag", "news", "portfolio", "billing", "account", "admin", "watchlists", "charts", "alerts", "agents",
     ):
         try:
             module = importlib.import_module(f"app.routes.{name}")

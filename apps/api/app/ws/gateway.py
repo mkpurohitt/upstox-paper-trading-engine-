@@ -6,7 +6,7 @@ client -> server
     {"type": "auth", "token": "<access jwt>"}                      (must be first)
     {"type": "subscribe", "channel": "ticks", "symbols": ["NSE:RELIANCE"]}
     {"type": "unsubscribe", "channel": "ticks", "symbols": [...]}
-    {"type": "subscribe", "channel": "orders" | "deployments" | "notifications"}
+    {"type": "subscribe", "channel": "orders" | "deployments" | "notifications" | "agents"}
     {"type": "subscribe", "channel": "backtest", "id": 42}
     {"type": "subscribe", "channel": "scanner", "name": "arbitrage"}
     {"type": "chat", "session_id": 1, "message": "...", "request_id": "..."}
@@ -43,7 +43,7 @@ router = APIRouter()
 
 MAX_SYMBOLS_PER_CLIENT = 400
 CHANNEL_TYPES = {"ticks": "tick", "orders": "order", "backtest": "backtest", "scanner": "scanner",
-                 "deploy": "deployment", "notify": "notification"}
+                 "deploy": "deployment", "notify": "notification", "agent": "agent"}
 
 ChatHandler = Callable[["Client", dict[str, Any]], Awaitable[None]]
 
@@ -162,6 +162,8 @@ async def _resolve_channels(client: Client, msg: dict[str, Any]) -> list[str]:
         return [f"deploy:{client.user_id}"]
     if ch == "notifications":
         return [f"notify:{client.user_id}"]
+    if ch == "agents":
+        return [f"agent:{client.user_id}"]
     if ch == "scanner":
         return [f"scanner:{msg.get('name', '')}"]
     if ch == "backtest":

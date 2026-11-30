@@ -15,6 +15,9 @@ from sqlalchemy import desc, select, update
 from algo_common.timeutils import utcnow
 from algo_db.audit import audit
 from algo_db.models import (
+    Agent,
+    AgentDesk,
+    AgentEvent,
     Alert,
     AuditLog,
     Backtest,
@@ -121,6 +124,7 @@ async def export(user: CurrentUser, db: DB, request: Request) -> JSONResponse:
 
     sessions = (await db.execute(select(ChatSession.id).where(ChatSession.user_id == uid))).scalars().all()
     strategies = (await db.execute(select(Strategy.id).where(Strategy.user_id == uid))).scalars().all()
+    agents = (await db.execute(select(Agent.id).where(Agent.user_id == uid))).scalars().all()
     data = {
         "exported_at": utcnow().isoformat(),
         "format": "AlgoDesk personal data export v1",
@@ -138,6 +142,9 @@ async def export(user: CurrentUser, db: DB, request: Request) -> JSONResponse:
         "chat_messages": await rows(ChatMessage, ChatMessage.session_id.in_(sessions)) if sessions else [],
         "watchlists": await rows(Watchlist, Watchlist.user_id == uid),
         "chart_layouts": await rows(ChartLayout, ChartLayout.user_id == uid),
+        "agents": await rows(Agent, Agent.user_id == uid),
+        "agent_events": await rows(AgentEvent, AgentEvent.agent_id.in_(agents)) if agents else [],
+        "agent_desks": await rows(AgentDesk, AgentDesk.user_id == uid),
         "alerts": await rows(Alert, Alert.user_id == uid),
         "screens": await rows(Screen, Screen.user_id == uid),
         "notifications": await rows(Notification, Notification.user_id == uid),

@@ -1,3 +1,4 @@
+from algo_db.models.agents import Agent, AgentDesk, AgentEvent
 from algo_db.models.ai import ChatMessage, ChatSession, LLMUsage, RagChunk, RagDocument
 from algo_db.models.billing import Payment, Plan, Subscription
 from algo_db.models.market import (
@@ -24,6 +25,9 @@ from algo_db.models.trading import BrokerConnection, Order, PositionSnapshot, Ri
 from algo_db.models.user import Consent, Session, User, UserTwoFA
 
 __all__ = [
+    "Agent",
+    "AgentDesk",
+    "AgentEvent",
     "Alert",
     "AuditLog",
     "Backtest",
