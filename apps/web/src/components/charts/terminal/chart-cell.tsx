@@ -128,6 +128,7 @@ export function ChartCell({ index, active, compact }: { index: number; active: b
   const syncCrosshair = useTerminal((s) => s.layout.sync.crosshair);
   const drawings = useTerminal((s) => s.layout.drawings[cell.symbol] ?? EMPTY);
   const tool = useTerminal((s) => s.tool);
+  const legendInteractive = tool === "cursor";
   const selected = useTerminal((s) => s.selected);
   const crosshair = useTerminal((s) => s.crosshair);
   const { setCell, setActive, setTool, select, setDrawings } = useTerminal.getState();
@@ -870,7 +871,7 @@ export function ChartCell({ index, active, compact }: { index: number; active: b
     >
       <div ref={containerRef} className="relative min-h-0 flex-1" aria-label={`${cell.symbol} ${tfLabel(cell.tf)} chart`} role="img" />
 
-      {/* legend */}
+      {/* legend (its rows let clicks through while a drawing tool is active, so points can be placed anywhere on the chart) */}
       <div className="pointer-events-none absolute left-2 top-1.5 z-10 flex max-w-[calc(100%-90px)] flex-col gap-0.5 text-[11px] leading-4">
         <div className="flex flex-wrap items-center gap-x-2">
           <span className="font-semibold text-foreground">{shortSymbol(cell.symbol)}</span>
@@ -907,7 +908,7 @@ export function ChartCell({ index, active, compact }: { index: number; active: b
           )}
         </div>
         {cell.compare.map((s, k) => (
-          <div key={s} className="pointer-events-auto flex items-center gap-1.5 self-start">
+          <div key={s} className={cn("flex items-center gap-1.5 self-start", legendInteractive ? "pointer-events-auto" : "pointer-events-none")}>
             <span className="h-2 w-2 rounded-full" style={{ background: COMPARE_COLORS[k % COMPARE_COLORS.length] }} />
             <span className="text-muted-foreground">{shortSymbol(s)}</span>
             <button className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={`Remove ${s} comparison`} onClick={() => setCell(index, { compare: cell.compare.filter((x) => x !== s) })}>
@@ -916,7 +917,7 @@ export function ChartCell({ index, active, compact }: { index: number; active: b
           </div>
         ))}
         {!compact && cell.indicators.length > 4 && (
-          <button className="pointer-events-auto self-start rounded px-1 text-[10px] text-muted-foreground hover:bg-muted" onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}>
+          <button className={cn("self-start rounded px-1 text-[10px] text-muted-foreground hover:bg-muted", legendInteractive ? "pointer-events-auto" : "pointer-events-none")} onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}>
             {legendOpen ? "▾ hide indicator values" : `▸ ${cell.indicators.length} indicators`}
           </button>
         )}
@@ -927,7 +928,7 @@ export function ChartCell({ index, active, compact }: { index: number; active: b
             if (!def) return null;
             const out = outputs[ind.uid];
             return (
-              <div key={ind.uid} className="group pointer-events-auto flex items-center gap-1.5 self-start rounded px-0.5 hover:bg-card/80">
+              <div key={ind.uid} className={cn("group flex items-center gap-1.5 self-start rounded px-0.5 hover:bg-card/80", legendInteractive ? "pointer-events-auto" : "pointer-events-none")}>
                 <span className={cn("text-muted-foreground", !ind.visible && "line-through opacity-60")}>{indicatorLabel(def, ind.params)}</span>
                 {ind.visible && !hasVolume && def.category === "Volume" && <span className="text-muted-foreground/70">n/a (no volume)</span>}
                 {ind.visible &&

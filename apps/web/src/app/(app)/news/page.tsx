@@ -141,7 +141,7 @@ function CalendarCard() {
         </CardTitle>
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
           <TabsList className="w-full">
-            <TabsTrigger value="economic" className="flex-1">Economy</TabsTrigger>
+            <TabsTrigger value="economic" className="flex-1">Macro</TabsTrigger>
             <TabsTrigger value="results" className="flex-1">Results</TabsTrigger>
             <TabsTrigger value="actions" className="flex-1">Corp. actions</TabsTrigger>
           </TabsList>

@@ -77,6 +77,40 @@ Results checked and found correct (no change needed): option chain (ATM straddle
 max pain, PCR), NSE expiry calendar including holiday shifts (24 Nov 2026 Guru Nanak Jayanti → 23 Nov), NIFTY lot 65,
 put-call parity, payoff breakevens and max loss, cost model totals, intraday return autocorrelation ≈ 0.
 
+## Second scan (30 Nov 2026): bugs found and fixed, plus thesis agents
+
+The whole app was scanned again after the Charts terminal landed: API fuzzing of all 197 operations (489 calls, no unexpected
+5xx), a quote-vs-candle consistency sweep, the crawl of every route and tab, scripted flows, the charts suite, and code review of
+the simulator, search and live runner.
+
+| # | Where | Defect | Fix |
+|---|---|---|---|
+| S1 | Quotes vs charts | The live quote, the last 1-minute bar, the 5-minute/hourly bars and today's daily bar showed different last prices (forming minute missing, random tick noise, candles rounded to paise while quotes used the 0.05 tick) | Forming minute included and closed at the live price, noise removed, one tick rule for both; 400-case sweep across asset classes and times of day: 0 mismatches; regression test |
+| S2 | Options / futures quotes | Previous close was priced "now minus 24 hours" (so day change on options was wrong all day) and after the close the price kept decaying overnight and over weekends | Previous close struck at the prior session close; closed-session quotes stay at the closing print; forming bars priced at their end time |
+| S3 | MCX | Commodities ran on NSE hours (09:15–15:30) in the simulator; evening bars never formed. The live bar builder bucketed MCX strategies from 09:15 and closed daily bars at 15:30 | Per-exchange sessions (MCX 09:00–23:30) in the simulator and the live `BarBuilder`; the last bucket is cut at the session close; tests |
+| S4 | BSE prices | BSE candles were off the 0.05 tick after the BSE premium was applied | Snapped to the tick after the premium (quotes and candles) |
+| S5 | Instrument search | "NIFTY FUT", "NIFTY 26000 CE" and "reliance call" found nothing; futures were sorted alphabetically (JAN before DEC) | Multi-word matching on symbol, name and kind words; derivatives by nearest expiry then strike; test |
+| S6 | Production build | Built without `NEXT_PUBLIC_WS_URL`, the site's own Content-Security-Policy blocked its WebSocket (the browser connects to `<host>:8000`, the policy allowed only `127.0.0.1:8000`): live prices, order and deployment updates silently stopped | The policy allows the client's fallback origin when the variable is unset, and exactly the configured origin when it is set; verified on a production build |
+| S7 | Charts | With several indicators, the legend grew over the chart and swallowed clicks: a rectangle or horizontal line drawn in the top-left area was never created | Legend rows let clicks through while a drawing tool is active |
+| S8 | News | Two tabs on the page were both labelled "Economy" (feed filter and calendar) | Calendar tab renamed "Macro" |
+
+**Thesis agents and desks** were added in the same round (see README and DECISIONS #97–105) and verified with 14 unit tests,
+4 API tests (pipeline, invalidation/loss budget/term, desks, isolation, revise), an e2e test on desktop and mobile, and a scripted
+UI flow on the production build (create → research → validation → launch → review → journal → desk).
+
+| Check (fresh `scripts/dev.py --reset`, production `next build` + `next start`) | Result |
+|---|---|
+| Python tests (`pytest`, all packages) | 157 passed |
+| `ruff check`, `mypy` (CI scope) | clean |
+| Alembic upgrade → downgrade base → upgrade, `alembic check` | clean, no drift |
+| Copilot evals | 131/131, score 1.000 |
+| `eslint --max-warnings=0`, `tsc`, `vitest` (69), production `next build` | clean |
+| Crawl of 27 routes (incl. agents and desks) and every tab, demo + admin, on the production bundle | 0 issues |
+| Scripted flows (21) and the charts suite (30 checks) | all pass |
+| Playwright e2e, desktop + mobile | 31 passed, 1 skipped by design |
+| API fuzz (489 calls over 197 operations) | no unexpected 5xx |
+| Server log over the whole run | no exceptions; agent reviews run on schedule |
+
 ## What still needs a human before going live
 
 These are not code defects. They are decisions and credentials only the operator can provide (see COMPLIANCE.md §9):

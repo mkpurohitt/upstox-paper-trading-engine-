@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://127.0.0.1:8000/ws";
+const WS_ENV = process.env.NEXT_PUBLIC_WS_URL;
 const isDev = process.env.NODE_ENV !== "production";
 
 function wsOrigin(url: string): string {
@@ -13,6 +13,10 @@ function wsOrigin(url: string): string {
   }
 }
 
+// Without NEXT_PUBLIC_WS_URL the browser connects to ws(s)://<page host>:8000 (src/lib/ws.ts), so the policy must allow the
+// API port on whatever name the site is opened under (localhost, 127.0.0.1, a LAN IP); with it, exactly that origin.
+const WS_SOURCES = WS_ENV ? wsOrigin(WS_ENV) : "ws://localhost:8000 ws://127.0.0.1:8000 ws://*:8000 wss://*:8000";
+
 // OWASP: strict CSP. Next.js needs inline scripts for hydration; Monaco is self-hosted (/monaco/vs);
 // Razorpay checkout runs in its own frame.
 const csp = [
@@ -21,7 +25,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${wsOrigin(WS_URL)} ${isDev ? "ws://localhost:3000 ws://127.0.0.1:8000 ws://localhost:8000" : ""} https://lumberjack.razorpay.com https://api.razorpay.com`,
+  `connect-src 'self' ${WS_SOURCES} ${isDev ? "ws://localhost:3000 ws://127.0.0.1:8000 ws://localhost:8000" : ""} https://lumberjack.razorpay.com https://api.razorpay.com`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
