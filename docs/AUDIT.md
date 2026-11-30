@@ -93,6 +93,7 @@ the simulator, search and live runner.
 | S6 | Production build | Built without `NEXT_PUBLIC_WS_URL`, the site's own Content-Security-Policy blocked its WebSocket (the browser connects to `<host>:8000`, the policy allowed only `127.0.0.1:8000`): live prices, order and deployment updates silently stopped | The policy allows the client's fallback origin when the variable is unset, and exactly the configured origin when it is set; verified on a production build |
 | S7 | Charts | With several indicators, the legend grew over the chart and swallowed clicks: a rectangle or horizontal line drawn in the top-left area was never created | Legend rows let clicks through while a drawing tool is active |
 | S8 | News | Two tabs on the page were both labelled "Economy" (feed filter and calendar) | Calendar tab renamed "Macro" |
+| S9 | Packaging | The unanchored `build/` rule in `.gitignore` matched `apps/web/src/app/(app)/build/`, so the **Build page was never committed**: it worked in the development workspace but every archive or clone answered `/build` with a 404. Found by installing and running the app from the zip in an empty folder | Build-output ignore rules anchored to the repo root and package folders; the page sources are tracked; the from-zip run is now part of verification |
 
 **Thesis agents and desks** were added in the same round (see README and DECISIONS #97–105) and verified with 14 unit tests,
 4 API tests (pipeline, invalidation/loss budget/term, desks, isolation, revise), an e2e test on desktop and mobile, and a scripted
@@ -110,6 +111,7 @@ UI flow on the production build (create → research → validation → launch �
 | Playwright e2e, desktop + mobile | 31 passed, 1 skipped by design |
 | API fuzz (489 calls over 197 operations) | no unexpected 5xx |
 | Server log over the whole run | no exceptions; agent reviews run on schedule |
+| `algo-platform.zip` unpacked into an empty folder: `uv sync --frozen`, `pnpm install --frozen-lockfile`, `scripts/dev.py --reset`, then pytest, the crawl, the scripted flows and the agents flow | stack up in ~22 s; 157 passed; 0 issues |
 
 ## What still needs a human before going live
 
