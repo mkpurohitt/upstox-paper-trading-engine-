@@ -10,6 +10,7 @@ persistence and Algo-ID tagging live above it in `OrderRouter`.
 from __future__ import annotations
 
 import asyncio
+import functools
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from typing import Any, ClassVar, Literal
@@ -36,7 +37,7 @@ from broker_gateway.models import (
 )
 
 log = get_logger("broker")
-AuthType = Literal["oauth", "totp", "token", "none"]
+AuthType = Literal["oauth", "totp", "token", "api_key", "otp", "none"]
 
 
 class BrokerError(AlgoError):
@@ -57,6 +58,15 @@ class BrokerAdapter(ABC):
     docs_url: ClassVar[str] = ""
     rate_limit_per_sec: ClassVar[float] = 9.0
     supports_streaming: ClassVar[bool] = False
+    #: extra catalogue metadata shown on the connect screen
+    family: ClassVar[str] = ""  # e.g. "XTS (Symphony)", "Noren OMS"
+    exchanges: ClassVar[tuple[str, ...]] = ("NSE", "BSE", "NFO", "BFO", "MCX")
+    setup_steps: ClassVar[tuple[str, ...]] = ()
+    #: instrument master: public files to download and how to read them
+    master_urls: ClassVar[dict[str, str]] = {}
+    master_spec: ClassVar[Any] = None  # broker_gateway.masters.MasterSpec
+    #: True when orders need the broker's numeric instrument id (so the master must be present)
+    requires_master: ClassVar[bool] = False
 
     def __init__(self, credentials: dict[str, Any] | None = None, session: dict[str, Any] | None = None) -> None:
         self.credentials = credentials or {}
@@ -73,6 +83,13 @@ class BrokerAdapter(ABC):
     async def login(self, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
         """TOTP / token brokers: create a session from stored credentials (+ one-time inputs)."""
         raise BrokerError(f"{self.display_name} uses OAuth; use the connect flow")
+
+    #: two-step logins where the broker sends a one-time password (SMS / e-mail) before the session is issued
+    otp_login: ClassVar[bool] = False
+
+    async def request_otp(self) -> dict[str, Any]:
+        """OTP brokers: trigger the OTP and return pending state to keep (encrypted) until the user enters it."""
+        raise BrokerError(f"{self.display_name} does not use an emailed / SMS OTP")
 
     async def refresh_session(self) -> dict[str, Any] | None:
         """Most Indian brokers issue day-scoped tokens with no refresh; re-login is required."""
@@ -145,24 +162,108 @@ class BrokerAdapter(ABC):
                 log.warning("broker.stream_poll_failed", broker=self.name, error=str(exc))
             await asyncio.sleep(interval_s)
 
+    # ---- instrument master ----------------------------------------------------------
+    async def download_master(self) -> dict[str, bytes]:
+        """Fetch the broker's instrument master files (public URLs by default)."""
+        if not self.master_urls:
+            raise BrokerError(f"{self.display_name} has no instrument master download")
+        out: dict[str, bytes] = {}
+        async with httpx.AsyncClient(timeout=180, follow_redirects=True, headers={"User-Agent": "AlgoDesk/1.0"}) as c:
+            for name, url in self.master_urls.items():
+                r = await c.get(url)
+                if r.status_code >= 400:
+                    raise BrokerError(f"{self.display_name} master {name}: HTTP {r.status_code}")
+                out[name] = r.content
+        return out
+
+    def parse_master(self, files: dict[str, bytes]) -> list[Any]:
+        from broker_gateway.masters import build_rows, records_from
+
+        if self.master_spec is None:
+            raise BrokerError(f"{self.display_name} has no instrument master parser")
+        rows = []
+        for name, data in files.items():
+            rows += build_rows(self.master_spec, records_from(name, data))
+        return rows
+
+    async def prepare(self) -> None:
+        """Make sure the instrument master is in memory before orders/books are translated."""
+        if self.master_spec is None:
+            return
+        from broker_gateway import masters
+
+        if await masters.ensure_loaded(self.name):
+            return
+        if self.requires_master:
+            try:
+                await asyncio.wait_for(masters.refresh(self), timeout=120)
+            except Exception as exc:
+                raise BrokerError(f"{self.display_name} instrument master is not available yet ({exc}). "
+                                  "Refresh it from Profile -> Brokers and try again.") from exc
+
+    def ins(self, symbol: str) -> Any:
+        """The master row for a canonical symbol (None when the master is not loaded / has no such symbol)."""
+        from broker_gateway.masters import INDEX
+
+        return INDEX.get(self.name, symbol)
+
+    def need(self, symbol: str) -> Any:
+        row = self.ins(symbol)
+        if row is None:
+            raise BrokerError(f"{symbol} is not in the {self.display_name} instrument master (expired contract, or refresh "
+                              "the master from Profile -> Brokers)")
+        return row
+
     # ---- symbols ----------------------------------------------------------------
     def symbol_map(self, symbol: str) -> dict[str, Any]:
-        """Canonical -> broker identifiers. Default: exchange + tradingsymbol."""
+        """Canonical -> broker identifiers: the instrument master first, the naming formula as a fallback."""
+        row = self.ins(symbol)
+        if row is not None:
+            return {"exchange": row.brexchange, "tradingsymbol": row.brsymbol, "token": row.token, "lot_size": row.lot_size}
         from broker_gateway.symbols import default_map
 
         return default_map(self.name, symbol)
 
-    def from_broker(self, exchange: str, tradingsymbol: str) -> str:
+    def from_broker(self, exchange: str, tradingsymbol: str, token: Any = None) -> str:
+        from broker_gateway.masters import INDEX
         from broker_gateway.symbols import to_canonical
 
-        return to_canonical(self.name, exchange, tradingsymbol)
+        hit = INDEX.canonical(self.name, token=token, brsymbol=tradingsymbol, brexchange=exchange)
+        return hit or to_canonical(self.name, exchange, tradingsymbol)
 
     async def close(self) -> None:
         return None
 
 
+SESSION_METHODS = ("get_profile", "get_funds", "get_positions", "get_holdings", "get_order_book", "get_trade_book",
+                   "place_order", "modify_order", "cancel_order")
+
+
+def _session_guard(fn: Any) -> Any:
+    @functools.wraps(fn)
+    async def guarded(self: HttpBrokerAdapter, *args: Any, **kwargs: Any) -> Any:
+        self.require_session()
+        return await fn(self, *args, **kwargs)
+
+    guarded.__session_guard__ = True  # type: ignore[attr-defined]
+    return guarded
+
+
 class HttpBrokerAdapter(BrokerAdapter):
     base_url: ClassVar[str] = ""
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Every account call fails fast with ``BrokerAuthError("Not logged in")`` when there is no session, instead of
+        sending an unauthenticated request to the broker (which some APIs answer with confusing 200/HTML errors)."""
+        super().__init_subclass__(**kwargs)
+        for name in SESSION_METHODS:
+            fn = cls.__dict__.get(name)
+            if fn is not None and not getattr(fn, "__session_guard__", False):
+                setattr(cls, name, _session_guard(fn))
+
+    def require_session(self) -> None:
+        if not self.session.get("access_token"):
+            raise BrokerAuthError(f"Not logged in to {self.display_name}")
 
     def __init__(self, credentials: dict[str, Any] | None = None, session: dict[str, Any] | None = None,
                  transport: httpx.AsyncBaseTransport | None = None) -> None:

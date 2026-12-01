@@ -6,6 +6,7 @@ import uuid
 from typing import Any, ClassVar
 
 from broker_gateway.adapters._common import order_type_from, parse_ts, product_from, side_from, status_from
+from broker_gateway.adapters._specs import DHAN_SPEC
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
     CredentialField,
@@ -35,6 +36,9 @@ class DhanAdapter(HttpBrokerAdapter):
     auth_type = "token"
     base_url = "https://api.dhan.co"
     docs_url = "https://dhanhq.co/docs/v2/"
+    master_urls = {"api-scrip-master.csv": "https://images.dhan.co/api-data/api-scrip-master.csv"}
+    master_spec = DHAN_SPEC
+    requires_master = True
     rate_limit_per_sec = 9.0
     credential_fields: ClassVar = [
         CredentialField(name="client_id", label="Dhan client ID"),
@@ -124,3 +128,13 @@ class DhanAdapter(HttpBrokerAdapter):
     async def get_profile(self) -> Profile:
         d = await self.request("GET", "/v2/profile") or {}
         return Profile(user_id=str(d.get("dhanClientId", self.credentials.get("client_id", ""))), broker=self.name)
+
+
+class DhanSandboxAdapter(DhanAdapter):
+    """DhanHQ sandbox: same API and token login on sandbox.dhan.co, simulated fills (for testing a setup end to end)."""
+
+    name = "dhan_sandbox"
+    display_name = "Dhan (sandbox)"
+    base_url = "https://sandbox.dhan.co"
+    docs_url = "https://dhanhq.co/docs/v2/"
+

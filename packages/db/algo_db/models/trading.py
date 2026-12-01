@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from algo_db.base import Base, BigIntId, IdMixin, TimestampMixin, utcnow
@@ -110,3 +110,67 @@ class RiskLimit(IdMixin, TimestampMixin, Base):
     allowed_instruments: Mapped[list[Any]] = mapped_column(default=list)  # glob patterns; empty = all
     allowed_exchanges: Mapped[list[Any]] = mapped_column(default=lambda: ["NSE", "BSE", "NFO", "BFO", "MCX"])
     kill_switch: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class BrokerInstrument(IdMixin, Base):
+    """One row of a broker's instrument master, keyed by our canonical symbol.
+
+    Each broker names and numbers instruments its own way (Angel ``symboltoken``, Dhan ``securityId``, XTS
+    ``ExchangeInstrumentID``, Noren ``TradingSymbol`` ...). The daily master download maps every row onto the canonical
+    symbol so adapters can translate both ways without guessing.
+    """
+
+    __tablename__ = "broker_instruments"
+    __table_args__ = (
+        UniqueConstraint("broker", "symbol", name="uq_broker_instruments_broker_symbol"),
+        Index("ix_broker_instruments_broker_token", "broker", "token"),
+        Index("ix_broker_instruments_broker_brsymbol", "broker", "brsymbol"),
+    )
+
+    broker: Mapped[str] = mapped_column(String(24))
+    symbol: Mapped[str] = mapped_column(String(64))  # canonical, e.g. NFO:NIFTY29DEC2626000CE
+    exchange: Mapped[str] = mapped_column(String(12))  # canonical exchange
+    brsymbol: Mapped[str] = mapped_column(String(96))  # broker trading symbol
+    brexchange: Mapped[str] = mapped_column(String(24))  # broker exchange / segment code
+    token: Mapped[str] = mapped_column(String(64), default="")
+    lot_size: Mapped[int] = mapped_column(Integer, default=1)
+    tick_size: Mapped[float] = mapped_column(Float, default=0.05)
+    expiry: Mapped[date | None] = mapped_column(Date)
+    strike: Mapped[float | None] = mapped_column(Float)
+    instrument_type: Mapped[str] = mapped_column(String(8), default="EQ")  # EQ FUT CE PE IDX
+    name: Mapped[str] = mapped_column(String(120), default="")
+
+
+class ApiKey(IdMixin, Base):
+    """Key for the external order API (TradingView / Amibroker / Python webhooks). Only a SHA-256 hash is stored."""
+
+    __tablename__ = "api_keys"
+
+    user_id: Mapped[int] = mapped_column(BigIntId, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(64), default="")
+    prefix: Mapped[str] = mapped_column(String(12))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    mode: Mapped[str] = mapped_column(String(8), default="paper")  # paper | live
+    connection_id: Mapped[int | None] = mapped_column(BigIntId, ForeignKey("broker_connections.id", ondelete="SET NULL"))
+    require_approval: Mapped[bool] = mapped_column(Boolean, default=False)  # queue orders in the action centre
+    allowed_ips: Mapped[list[Any]] = mapped_column(default=list)
+    last_used_at: Mapped[datetime | None] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    revoked_at: Mapped[datetime | None] = mapped_column()
+
+
+class PendingOrder(IdMixin, Base):
+    """An external-API order waiting for the user's approval (semi-automatic mode)."""
+
+    __tablename__ = "pending_orders"
+
+    user_id: Mapped[int] = mapped_column(BigIntId, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    api_key_id: Mapped[int | None] = mapped_column(BigIntId, ForeignKey("api_keys.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(16), default="place")  # place | smart | basket | split
+    payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    status: Mapped[str] = mapped_column(String(12), default="pending", index=True)  # pending | approved | rejected | failed
+    result: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    source_ip: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow, index=True)
+    decided_at: Mapped[datetime | None] = mapped_column()
+

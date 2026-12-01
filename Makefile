@@ -49,7 +49,7 @@ lint: ## Lint Python + TypeScript
 	pnpm --filter @algo/web lint
 
 typecheck: ## mypy + tsc
-	uv run mypy packages/py-common/algo_common services/strategy-engine/strategy_engine --ignore-missing-imports
+	uv run mypy packages/py-common/algo_common services/strategy-engine/strategy_engine services/broker-gateway/broker_gateway --ignore-missing-imports
 	pnpm -r typecheck
 
 fmt: ## Format code

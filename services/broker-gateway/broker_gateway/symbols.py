@@ -53,10 +53,15 @@ class TokenStore:
         self._rev.setdefault(broker, {}).update({v: k for k, v in mapping.items()})
 
     def token(self, broker: str, symbol: str) -> str | None:
-        return self._fwd.get(broker, {}).get(symbol)
+        from broker_gateway.masters import INDEX
+
+        row = INDEX.get(broker, symbol)
+        return row.token if row is not None else self._fwd.get(broker, {}).get(symbol)
 
     def symbol(self, broker: str, token: str) -> str | None:
-        return self._rev.get(broker, {}).get(str(token))
+        from broker_gateway.masters import INDEX
+
+        return INDEX.canonical(broker, token=token) or self._rev.get(broker, {}).get(str(token))
 
     def clear(self) -> None:
         self._fwd.clear()

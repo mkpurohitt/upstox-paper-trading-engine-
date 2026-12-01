@@ -66,8 +66,15 @@ LIMIT_OPT = OrderRequest(symbol="NFO:NIFTY17NOV2626200CE", side=Side.SELL, quant
                          product=Product.NRML)
 
 
-def test_registry_has_ten_brokers():
-    assert set(ADAPTERS) == {"upstox", "zerodha", "angel", "dhan", "fyers", "kotak", "fivepaisa", "icici", "aliceblue", "shoonya"}
+def test_registry_covers_indian_brokers():
+    core = {"upstox", "zerodha", "angel", "dhan", "fyers", "kotak", "fivepaisa", "icici", "aliceblue", "shoonya"}
+    new = {"groww", "paytm", "motilal", "samco", "mstock", "definedge", "firstock", "flattrade", "zebu", "tradesmart", "tradejini",
+           "indmoney", "iiflcapital", "nuvama", "hdfcsky", "hdfcsecurities", "pocketful", "rupeezy", "arrow", "sahi", "nubra",
+           "iifl", "fivepaisaxts", "ibulls", "wisdom", "compositedge", "jainamxts", "rmoney", "dhan_sandbox", "xts", "noren"}
+    assert core | new == set(ADAPTERS)
+    for name, cls in ADAPTERS.items():
+        assert cls.name == name and cls.display_name and cls.credential_fields, name
+        assert cls.auth_type in ("oauth", "totp", "token", "api_key", "otp", "none"), name
     for cls in ADAPTERS.values():
         assert cls.credential_fields and cls.display_name
 

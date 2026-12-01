@@ -19,6 +19,7 @@ from algo_db.models import (
     AgentDesk,
     AgentEvent,
     Alert,
+    ApiKey,
     AuditLog,
     Backtest,
     BrokerConnection,
@@ -30,6 +31,7 @@ from algo_db.models import (
     LLMUsage,
     Notification,
     Order,
+    PendingOrder,
     Screen,
     Strategy,
     StrategyVersion,
@@ -132,6 +134,8 @@ async def export(user: CurrentUser, db: DB, request: Request) -> JSONResponse:
         "consents": await rows(Consent, Consent.user_id == uid),
         "sessions": await rows(UserSession, UserSession.user_id == uid, exclude={"refresh_token_hash"}),
         "broker_connections": await rows(BrokerConnection, BrokerConnection.user_id == uid, exclude={"credentials_enc", "session_enc"}),
+        "api_keys": await rows(ApiKey, ApiKey.user_id == uid, exclude={"key_hash"}),
+        "pending_orders": await rows(PendingOrder, PendingOrder.user_id == uid),
         "strategies": await rows(Strategy, Strategy.user_id == uid),
         "strategy_versions": await rows(StrategyVersion, StrategyVersion.strategy_id.in_(strategies)) if strategies else [],
         "backtests": await rows(Backtest, Backtest.user_id == uid, exclude={"equity_curve", "drawdown_curve"}),
@@ -180,6 +184,8 @@ async def request_deletion(body: DeleteIn, user: CurrentUser, db: DB, request: R
 
     summary = await engage_user(db, user, square_off=True, actor="user", ip=client_ip(request))  # stop all trading first
     user.deletion_requested_at = utcnow()
+    for key in (await db.execute(select(ApiKey).where(ApiKey.user_id == user.id, ApiKey.revoked_at.is_(None)))).scalars():
+        key.revoked_at = user.deletion_requested_at  # no more external orders once deletion is requested
     db.add(Consent(user_id=user.id, purpose="data_processing", granted=False, ip=client_ip(request)))
     await audit(db, "privacy.deletion_requested", user_id=user.id, ip=client_ip(request),
                 payload={"reason": (body.reason or "")[:200], "trading_halted": summary})

@@ -13,6 +13,7 @@ from broker_gateway.adapters._common import (
     side_from,
     status_from,
 )
+from broker_gateway.adapters._specs import UPSTOX_SPEC
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
     CredentialField,
@@ -38,6 +39,9 @@ class UpstoxAdapter(HttpBrokerAdapter):
     auth_type = "oauth"
     base_url = "https://api.upstox.com"
     docs_url = "https://upstox.com/developer/api-documentation"
+    master_urls = {"complete.json.gz": "https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz"}
+    master_spec = UPSTOX_SPEC
+    requires_master = True
     rate_limit_per_sec = 9.0
     credential_fields: ClassVar = [
         CredentialField(name="api_key", label="API key"),

@@ -76,6 +76,7 @@ class OrderRouter:
         if mode != "live":
             raise BrokerError(f"unsupported mode {mode}")
         adapter, conn = await live_adapter(db, user_id, connection_id)
+        await adapter.prepare()  # instrument master in memory (downloaded once a day) before symbols are translated
         return adapter, conn.broker, conn.id
 
     async def _meta(self, symbol: str) -> tuple[float | None, int, int | None]:
@@ -125,6 +126,9 @@ class OrderRouter:
             await self._reject(db, user.id, req, mode, "live", None, decision, actor, ip)
         adapter, broker, conn_id = await self.adapter(db, user.id, mode, connection_id)
         ltp, lot, freeze = await self._meta(req.symbol)
+        master_row = adapter.ins(req.symbol) if mode == "live" else None
+        if master_row is not None and master_row.lot_size > 1:
+            lot = master_row.lot_size  # the broker's own contract specification wins over simulated data
         positions = await adapter.get_positions()
         if bypass_risk:
             decision = RiskDecision(True, "bypass", "system order (square-off / kill switch)")

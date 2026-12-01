@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-_DERIV = re.compile(r"^(?P<und>[A-Z&\-]+?)(?P<dd>\d{2})(?P<mon>[A-Z]{3})(?P<yy>\d{2})(?:(?P<strike>\d+(?:\.\d+)?)(?P<opt>CE|PE)|FUT)$")
+# underlyings may contain digits (NIFTYNXT50, 360ONE); the lazy match still splits at the DDMMMYY expiry
+_DERIV = re.compile(r"^(?P<und>[A-Z0-9&\-]+?)(?P<dd>\d{2})(?P<mon>[A-Z]{3})(?P<yy>\d{2})(?:(?P<strike>\d+(?:\.\d+)?)(?P<opt>CE|PE)|FUT)$")
 
 INDEX_UNDERLYINGS = {
     "NIFTY": "NSE_INDEX:NIFTY",

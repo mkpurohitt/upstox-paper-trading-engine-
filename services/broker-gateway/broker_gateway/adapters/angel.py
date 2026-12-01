@@ -12,6 +12,7 @@ from broker_gateway.adapters._common import (
     side_from,
     status_from,
 )
+from broker_gateway.adapters._specs import ANGEL_SPEC
 from broker_gateway.adapters._totp import resolve_totp
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
@@ -40,6 +41,9 @@ class AngelAdapter(HttpBrokerAdapter):
     auth_type = "totp"
     base_url = "https://apiconnect.angelone.in"
     docs_url = "https://smartapi.angelbroking.com/docs"
+    master_urls = {"OpenAPIScripMaster.json": "https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json"}
+    master_spec = ANGEL_SPEC
+    requires_master = True
     rate_limit_per_sec = 9.0
     credential_fields: ClassVar = [
         CredentialField(name="api_key", label="SmartAPI key"),

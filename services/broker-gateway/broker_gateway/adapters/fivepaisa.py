@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, ClassVar
 
 from broker_gateway.adapters._common import parse_ts, side_from, status_from
+from broker_gateway.adapters._specs import FIVEPAISA_SPEC
 from broker_gateway.adapters._totp import resolve_totp
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
@@ -35,6 +36,16 @@ class FivePaisaAdapter(HttpBrokerAdapter):
     auth_type = "totp"
     base_url = "https://Openapi.5paisa.com"
     docs_url = "https://www.5paisa.com/developerapi/overview"
+    master_urls = {"scripmaster.csv": "https://openapi.5paisa.com/VendorsAPI/Service1.svc/ScripMaster/segment/all"}
+    master_spec = FIVEPAISA_SPEC
+    requires_master = True
+
+    def symbol_map(self, symbol: str) -> dict[str, Any]:
+        row = self.ins(symbol)
+        if row is not None and "|" in row.brexchange:
+            ex, typ = row.brexchange.split("|", 1)
+            return {"exchange": ex, "exchange_type": typ, "tradingsymbol": row.brsymbol, "token": row.token, "lot_size": row.lot_size}
+        return super().symbol_map(symbol)
     rate_limit_per_sec = 9.0
     credential_fields: ClassVar = [
         CredentialField(name="api_key", label="User key"),

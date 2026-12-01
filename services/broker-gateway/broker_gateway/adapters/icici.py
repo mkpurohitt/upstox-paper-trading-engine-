@@ -114,7 +114,7 @@ class IciciBreezeAdapter(HttpBrokerAdapter):
 
     async def get_order_book(self) -> list[Order]:
         today = datetime.now(UTC)
-        rows = []
+        rows: list[dict[str, Any]] = []
         for ex in ("NSE", "NFO"):
             rows += await self.call("GET", "/order", {"exchange_code": ex, "from_date": (today - timedelta(days=1)).isoformat()[:19] + ".000Z",
                                                       "to_date": today.isoformat()[:19] + ".000Z"}) or []

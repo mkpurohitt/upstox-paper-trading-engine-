@@ -13,6 +13,7 @@ from broker_gateway.adapters._common import (
     side_from,
     status_from,
 )
+from broker_gateway.adapters._specs import ALICEBLUE_SPEC, ALICEBLUE_URLS
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
     CredentialField,
@@ -41,6 +42,9 @@ class AliceBlueAdapter(HttpBrokerAdapter):
     auth_type = "oauth"
     base_url = "https://a3.aliceblueonline.com"
     docs_url = "https://v2api.aliceblueonline.com"
+    master_urls = ALICEBLUE_URLS
+    master_spec = ALICEBLUE_SPEC
+    requires_master = True
     rate_limit_per_sec = 2.0  # 1800 requests / 15 min budget upstream
     credential_fields: ClassVar = [
         CredentialField(name="app_code", label="App code"),

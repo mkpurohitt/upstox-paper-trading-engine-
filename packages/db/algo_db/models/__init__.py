@@ -21,7 +21,16 @@ from algo_db.models.strategy import (
     StrategyVersion,
 )
 from algo_db.models.system import AuditLog, SystemFlag
-from algo_db.models.trading import BrokerConnection, Order, PositionSnapshot, RiskLimit, Trade
+from algo_db.models.trading import (
+    ApiKey,
+    BrokerConnection,
+    BrokerInstrument,
+    Order,
+    PendingOrder,
+    PositionSnapshot,
+    RiskLimit,
+    Trade,
+)
 from algo_db.models.user import Consent, Session, User, UserTwoFA
 
 __all__ = [
@@ -29,10 +38,12 @@ __all__ = [
     "AgentDesk",
     "AgentEvent",
     "Alert",
+    "ApiKey",
     "AuditLog",
     "Backtest",
     "BacktestTrade",
     "BrokerConnection",
+    "BrokerInstrument",
     "CandleRow",
     "ChartLayout",
     "ChatMessage",
@@ -47,6 +58,7 @@ __all__ = [
     "OptionChainSnapshot",
     "Order",
     "Payment",
+    "PendingOrder",
     "Plan",
     "PositionSnapshot",
     "RagChunk",

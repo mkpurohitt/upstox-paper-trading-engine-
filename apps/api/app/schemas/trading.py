@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -26,6 +26,14 @@ class BrokerCatalogItem(BaseModel):
     docs_url: str
     rate_limit_per_sec: float
     credential_fields: list[CredentialFieldOut]
+    family: str = ""
+    exchanges: list[str] = []
+    setup_steps: list[str] = []
+    otp_login: bool = False
+    has_master: bool = False
+    requires_master: bool = False
+    generic: bool = False
+    sandbox: bool = False
 
 
 class ConnectionIn(BaseModel):
@@ -51,6 +59,38 @@ class ConnectionOut(BaseModel):
 
 class LoginIn(BaseModel):
     totp: str | None = Field(default=None, max_length=10)
+    otp: str | None = Field(default=None, max_length=10, description="emailed / SMS one-time password (OTP brokers)")
+    access_token: str | None = Field(default=None, max_length=4096, description="token-login brokers: today's token")
+
+
+class MasterStatusOut(BaseModel):
+    broker: str
+    rows: int = 0
+    updated_at: str | None = None
+    trading_day: str | None = None
+    error: str | None = None
+    fresh: bool = False
+    available: bool = False
+
+
+class BrokerInstrumentOut(BaseModel):
+    symbol: str
+    exchange: str
+    brsymbol: str
+    brexchange: str
+    token: str
+    lot_size: int
+    tick_size: float
+    expiry: date | None = None
+    strike: float | None = None
+    instrument_type: str
+
+
+class ConnectionTestOut(BaseModel):
+    ok: bool
+    profile: dict[str, Any] = {}
+    funds: dict[str, Any] = {}
+    error: str | None = None
 
 
 class OrderIn(BaseModel):

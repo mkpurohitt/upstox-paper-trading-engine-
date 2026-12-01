@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: uv run ruff check .
       - name: Type-check (core packages)
-        run: uv run mypy packages/py-common/algo_common services/strategy-engine/strategy_engine --ignore-missing-imports
+        run: uv run mypy packages/py-common/algo_common services/strategy-engine/strategy_engine services/broker-gateway/broker_gateway --ignore-missing-imports
       - name: Migrations (up / down / up) against TimescaleDB + pgvector
         working-directory: apps/api
         env:

@@ -42,7 +42,7 @@ def test_risk_limits_and_broker_connections(client, auth_headers):
     r = client.put("/api/risk/limits", json={"max_loss_per_day": 5000, "allowed_exchanges": ["NSE", "NFO"]}, headers=h)
     assert r.json()["max_loss_per_day"] == 5000 and r.json()["sebi_order_rate_limit_per_sec"] < 10
     cat = client.get("/api/brokers/catalog", headers=h).json()
-    assert len(cat) == 10
+    assert len(cat) >= 40
     r = client.post("/api/brokers/connections", json={"broker": "zerodha", "credentials": {"api_key": "k"}}, headers=h)
     assert r.status_code == 422
     r = client.post("/api/brokers/connections", json={"broker": "zerodha", "label": "Kite",

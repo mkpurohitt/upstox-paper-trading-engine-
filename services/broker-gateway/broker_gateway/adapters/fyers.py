@@ -7,6 +7,7 @@ from typing import Any, ClassVar
 from urllib.parse import urlencode
 
 from broker_gateway.adapters._common import day_end_expiry, parse_ts, product_from
+from broker_gateway.adapters._specs import FYERS_HEADER, FYERS_SPEC, FYERS_URLS
 from broker_gateway.base import BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.models import (
     CredentialField,
@@ -38,6 +39,16 @@ class FyersAdapter(HttpBrokerAdapter):
     auth_type = "oauth"
     base_url = "https://api-t1.fyers.in"
     docs_url = "https://myapi.fyers.in/docsv3"
+    master_urls = FYERS_URLS
+    master_spec = FYERS_SPEC
+
+    def parse_master(self, files: dict[str, bytes]) -> list[Any]:
+        from broker_gateway.masters import build_rows, records_from
+
+        rows = []
+        for name, data in files.items():
+            rows += build_rows(FYERS_SPEC, records_from(name, data, delimiter=",", header=FYERS_HEADER))
+        return rows
     rate_limit_per_sec = 9.0
     credential_fields: ClassVar = [
         CredentialField(name="api_key", label="App ID (e.g. XB12345-100)"),
