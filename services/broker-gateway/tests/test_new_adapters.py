@@ -351,3 +351,22 @@ async def test_every_adapter_refuses_account_calls_without_a_session(name):
         await a.cancel_order("1")
     assert sent == []
     await a.close()
+
+
+def test_generic_hosts_https_only_except_local_dev(monkeypatch):
+    from broker_gateway.base import BrokerError
+
+    xts, noren = ADAPTERS["xts"], ADAPTERS["noren"]
+    assert xts({"host": "https://xts.example.com/interactive/"}).base_url == "https://xts.example.com"
+    assert noren({"host": "https://api.example.com"}).base_url == "https://api.example.com"
+    for bad in ("http://xts.example.com", "ftp://x", "", "xts.example.com"):
+        with pytest.raises(BrokerError, match="https://"):
+            _ = xts({"host": bad}).base_url
+    assert xts({"host": "http://127.0.0.1:9911"}).base_url == "http://127.0.0.1:9911"  # simulator in development
+    import types
+
+    import algo_common.settings as settings_mod
+
+    monkeypatch.setattr(settings_mod, "get_settings", lambda: types.SimpleNamespace(environment="production"))
+    with pytest.raises(BrokerError):
+        _ = xts({"host": "http://127.0.0.1:9911"}).base_url

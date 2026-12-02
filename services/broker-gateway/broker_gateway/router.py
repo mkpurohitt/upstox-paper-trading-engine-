@@ -79,6 +79,26 @@ class OrderRouter:
         await adapter.prepare()  # instrument master in memory (downloaded once a day) before symbols are translated
         return adapter, conn.broker, conn.id
 
+    async def priced_positions(self, adapter: BrokerAdapter) -> list[Position]:
+        """The broker's positions with a last price: several Indian APIs' position books carry no LTP, so missing ones are
+        filled from market data and unrealised P&L recomputed (realised P&L is kept as the broker reports it)."""
+        positions = await adapter.get_positions()
+        missing = [p.symbol for p in positions if p.quantity and not p.last_price]
+        if not missing:
+            return positions
+        try:
+            ltps = await self.provider.ltp(missing)
+        except Exception as exc:  # market data is a nice-to-have here; never fail the position book
+            log.warning("router.position_ltp_failed", error=str(exc)[:200])
+            return positions
+        out = []
+        for p in positions:
+            ltp = ltps.get(p.symbol) if p.quantity and not p.last_price else None
+            if ltp:
+                p = p.model_copy(update={"last_price": ltp, "unrealised_pnl": round((ltp - p.average_price) * p.quantity, 2)})
+            out.append(p)
+        return out
+
     async def _meta(self, symbol: str) -> tuple[float | None, int, int | None]:
         ltp = None
         try:

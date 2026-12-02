@@ -18,7 +18,7 @@ import json
 from typing import Any, ClassVar, Literal
 from urllib.parse import quote
 
-from broker_gateway.adapters._common import day_end_expiry, parse_ts, side_from, status_from
+from broker_gateway.adapters._common import day_end_expiry, parse_ts, side_from, status_from, user_host
 from broker_gateway.base import AuthType, BrokerAuthError, BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.masters import MasterRow, MasterSpec, build_rows
 from broker_gateway.models import (
@@ -344,7 +344,4 @@ class GenericXtsAdapter(XtsAdapter):
 
     @property
     def base_url(self) -> str:  # type: ignore[override]
-        host = str(self.credentials.get("host") or "").rstrip("/")
-        if not host.startswith("https://"):
-            raise BrokerError("Enter the broker's XTS host, starting with https://")
-        return host.removesuffix("/interactive")
+        return user_host(self.credentials.get("host"), "XTS").removesuffix("/interactive")

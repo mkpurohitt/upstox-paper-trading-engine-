@@ -107,6 +107,7 @@ export function OrderTicket({
       const head = `${side} ${qty} ${symbol}`;
       if (r.status === "rejected") toast.error(`${head}: rejected${r.status_message ? ` — ${r.status_message}` : ""}`);
       else if (r.status === "complete") toast.success(`${head}: filled${r.average_price ? ` @ ${num(r.average_price)}` : ""}`);
+      else if (live && r.status === "pending") toast.success(`${head}: sent to your broker`);
       else toast.info(`${head}: ${r.status_message || r.status}`);
       void qc.invalidateQueries({ queryKey: ["positions"] });
       void qc.invalidateQueries({ queryKey: ["orders"] });
@@ -277,7 +278,8 @@ export function PositionsTable({ mode = "paper", connectionId }: { mode?: string
   let total = 0;
   const body = rows.map((p) => {
     const ltp = live[p.symbol]?.ltp ?? p.last_price;
-    const unreal = p.quantity ? (ltp - p.average_price) * p.quantity : 0;
+    // no price yet (some brokers send none and ticks have not arrived): keep the broker's own figure instead of (0 - avg) x qty
+    const unreal = p.quantity ? (ltp ? (ltp - p.average_price) * p.quantity : p.unrealised_pnl) : 0;
     total += unreal + p.realised_pnl;
     return { ...p, ltp, unreal };
   });
@@ -302,7 +304,7 @@ export function PositionsTable({ mode = "paper", connectionId }: { mode?: string
               <TD className="text-xs text-muted-foreground">{p.product}</TD>
               <TD className={cn("text-right", p.quantity > 0 ? "text-profit" : p.quantity < 0 ? "text-loss" : "")}>{p.quantity}</TD>
               <TD className="text-right">{num(p.average_price)}</TD>
-              <TD className="text-right">{num(p.ltp)}</TD>
+              <TD className="text-right">{p.ltp ? num(p.ltp) : "—"}</TD>
               <TD className="text-right">
                 <Pnl value={p.unreal} />
               </TD>

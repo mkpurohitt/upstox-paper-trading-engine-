@@ -130,8 +130,9 @@ async def trades(user: CurrentUser, db: DB, mode: str | None = None, deployment_
 @router.get("/positions", response_model=list[PositionOut])
 async def positions(user: CurrentUser, db: DB, mode: str = "paper", connection_id: int | None = None) -> list[dict[str, Any]]:
     try:
-        adapter, _, _ = await OrderRouter().adapter(db, user.id, mode, connection_id)
-        return [p.model_dump(mode="json") for p in await adapter.get_positions()]
+        router_ = OrderRouter()
+        adapter, _, _ = await router_.adapter(db, user.id, mode, connection_id)
+        return [p.model_dump(mode="json") for p in await router_.priced_positions(adapter)]
     except BrokerError as exc:
         raise _err(exc)
 

@@ -30,9 +30,26 @@ async def start(rt: Runtime) -> None:
     rt.spawn("paper-matcher", PaperMatcher(provider).run())
     rt.spawn("runner-manager", RunnerManager(provider).run())
     rt.spawn("scheduler", _scheduler())
+    rt.spawn("live-order-sync", _live_order_sync())
     from algo_jobs.price_alerts import run_forever
 
     rt.spawn("price-alerts", run_forever())
+
+
+async def _live_order_sync(period: float = 15) -> None:
+    """Live orders follow the broker's order book (the arq worker runs the same job on a 15-second cron)."""
+    from algo_jobs.registry import JOBS, load_all
+
+    load_all()
+    while True:
+        await asyncio.sleep(period)
+        fn = JOBS.get("sync_live_orders")
+        if fn is None:
+            continue
+        try:
+            await fn({"embedded": True})
+        except Exception:
+            log.exception("scheduler.job_failed", job="sync_live_orders")
 
 
 async def _scheduler() -> None:

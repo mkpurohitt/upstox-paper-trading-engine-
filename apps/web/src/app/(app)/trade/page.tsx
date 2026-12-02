@@ -33,7 +33,8 @@ function cell(key: string, v: unknown) {
   if (key === "side") return <span className={v === "BUY" ? "text-profit" : "text-loss"}>{String(v)}</span>;
   if (key === "status") return <Badge variant={v === "complete" ? "profit" : v === "rejected" ? "loss" : v === "cancelled" ? "secondary" : "info"}>{String(v).replace("_", " ")}</Badge>;
   if (key === "pnl" && typeof v === "number") return <span className={cn("num", v >= 0 ? "text-profit" : "text-loss")}>{inr(v)}</span>;
-  if (typeof v === "number") return <span className="num">{["price", "average_price", "last_price"].includes(key) ? num(v) : v}</span>;
+  if (typeof v === "number" && ["price", "average_price", "last_price"].includes(key)) return v ? <span className="num">{num(v)}</span> : <span className="text-muted-foreground">—</span>;
+  if (typeof v === "number") return <span className="num">{v}</span>;
   return String(v);
 }
 

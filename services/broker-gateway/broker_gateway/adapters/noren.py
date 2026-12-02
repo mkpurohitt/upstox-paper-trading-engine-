@@ -26,6 +26,7 @@ from broker_gateway.adapters._common import (
     product_from,
     side_from,
     status_from,
+    user_host,
 )
 from broker_gateway.base import BrokerAuthError, BrokerError, HttpBrokerAdapter, as_int, num
 from broker_gateway.masters import MasterRow, MasterSpec
@@ -285,10 +286,7 @@ class GenericNorenAdapter(NorenAdapter):
 
     @property
     def base_url(self) -> str:  # type: ignore[override]
-        host = str(self.credentials.get("host") or "").rstrip("/")
-        if not host.startswith("https://"):
-            raise BrokerError("Enter the broker's Noren API host, starting with https://")
-        return host
+        return user_host(self.credentials.get("host"), "Noren API")
 
     @property
     def api_root(self) -> str:  # type: ignore[override]

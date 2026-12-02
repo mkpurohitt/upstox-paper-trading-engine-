@@ -379,10 +379,19 @@ class MasterIndex:
         return None
 
     def search(self, broker: str, query: str, limit: int = 20) -> list[MasterRow]:
-        q = query.strip().upper()
+        """Every word must match (canonical symbol, broker symbol, name or exact token): "NIFTY 26000 CE", "sbin", "40001"."""
+        words = query.strip().upper().split()
+        if not words:
+            return []
         rows = self.rows.get(broker, {})
-        hits = [r for s, r in rows.items() if q in s or q in r.brsymbol.upper()]
-        hits.sort(key=lambda r: (not r.symbol.split(":", 1)[-1].startswith(q), r.expiry or date.min, r.strike or 0, r.symbol))
+
+        def match(r: MasterRow) -> bool:
+            hay = f"{r.symbol} {r.brsymbol.upper()} {(r.name or '').upper()} {r.instrument_type}"
+            return all(w in hay or w == r.token for w in words)
+
+        hits = [r for r in rows.values() if match(r)]
+        first = words[0]
+        hits.sort(key=lambda r: (not r.symbol.split(":", 1)[-1].startswith(first), r.expiry or date.min, r.strike or 0, r.symbol))
         return hits[:limit]
 
     def lock(self, broker: str) -> asyncio.Lock:

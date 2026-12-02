@@ -149,6 +149,9 @@ def test_index_lookups_both_ways():
     assert INDEX.canonical("demo", token="1002") == EXP_CE
     assert INDEX.canonical("demo", brsymbol="sbin-eq", brexchange="NSE") == "NSE:SBIN"
     assert [r.symbol for r in INDEX.search("demo", "SBI")] == ["NSE:SBIN"]
+    assert [r.symbol for r in INDEX.search("demo", "nifty 26000 ce")] == [EXP_CE]  # several words, any order/case
+    assert [r.symbol for r in INDEX.search("demo", "1002")] == [EXP_CE]  # exact token
+    assert INDEX.search("demo", "NIFTY 26000 PE") == [] and INDEX.search("demo", "  ") == []
     INDEX.clear("demo")
     assert INDEX.get("demo", "NSE:SBIN") is None
 

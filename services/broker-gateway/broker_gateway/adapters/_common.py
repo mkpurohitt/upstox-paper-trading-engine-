@@ -67,3 +67,21 @@ def parse_ts(v: Any) -> datetime | None:
         except ValueError:
             continue
     return None
+
+
+def user_host(raw: Any, platform: str) -> str:
+    """A broker host typed by the user (generic XTS / Noren entries). HTTPS only - except a loopback ``http://`` host outside
+    production, so broker simulators and local test servers can be used in development."""
+    from urllib.parse import urlparse
+
+    from algo_common.settings import get_settings
+    from broker_gateway.base import BrokerError
+
+    host = str(raw or "").strip().rstrip("/")
+    u = urlparse(host)
+    loopback = u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1", "::1")
+    if u.scheme == "https" and u.hostname:
+        return host
+    if loopback and get_settings().environment != "production":
+        return host
+    raise BrokerError(f"Enter the broker's {platform} host, starting with https://")

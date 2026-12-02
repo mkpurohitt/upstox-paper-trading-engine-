@@ -51,3 +51,35 @@ async def refresh_broker_masters(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 cron("refresh_broker_masters", hour={2, 3}, minute={5})  # 07:35-08:35 IST window (UTC hours)
+
+
+OPEN_STATES = ("pending", "open", "trigger_pending")
+
+
+@job("sync_live_orders")
+async def sync_live_orders(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Reconcile today's unfinished live orders with each broker's order book (fills, cancels, rejections placed or
+    reported at the broker), so AlgoDesk's order log, trades and P&L follow what actually happened."""
+    from datetime import datetime, time
+
+    from algo_common.timeutils import IST, now_ist
+    from algo_db.models import Order
+    from broker_gateway.router import OrderRouter
+
+    start = datetime.combine(now_ist().date(), time(0, 0), tzinfo=IST)
+    async with session_scope() as db:
+        pairs = (await db.execute(select(Order.user_id, Order.broker_connection_id).where(
+            Order.mode == "live", Order.status.in_(OPEN_STATES), Order.created_at >= start,
+            Order.broker_connection_id.is_not(None)).distinct())).all()
+    done: dict[str, Any] = {}
+    for user_id, conn_id in pairs:
+        try:
+            async with session_scope() as db:
+                done[str(conn_id)] = await OrderRouter().sync_live(db, user_id, conn_id)
+        except Exception as exc:  # one broker being down must not stop the others
+            log.warning("brokers.order_sync_failed", connection=conn_id, error=str(exc)[:200])
+            done[str(conn_id)] = "failed"
+    return done
+
+
+cron("sync_live_orders", second={0, 15, 30, 45})

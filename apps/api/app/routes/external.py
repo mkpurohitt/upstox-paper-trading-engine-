@@ -381,6 +381,11 @@ async def orderstatus(request: Request, db: DB) -> Any:
         body = await _parse(request, OrderIdBody)
         key, user = await _key(db, request, body.apikey)
         r = await _owned_order(db, user, key, body.orderid)
+        if r.mode == "live" and r.status in ("pending", "open", "trigger_pending") and r.broker_connection_id:
+            try:  # ask the broker now rather than waiting for the 15-second reconciliation
+                await OrderRouter().sync_live(db, user.id, r.broker_connection_id)
+            except BrokerError:
+                pass
         ex, sym = r.symbol.split(":", 1)
         return ok(data={"orderid": body.orderid, "symbol": sym, "exchange": ex, "action": r.side, "quantity": r.quantity,
                         "price": r.price or 0, "trigger_price": r.trigger_price or 0, "average_price": r.average_price or 0,
@@ -421,8 +426,8 @@ async def _book(request: Request, db: DB, kind: str) -> Any:
             return ok(data=[t.model_dump(mode="json") for t in await adapter.get_trade_book()])
         if kind == "positionbook":
             return ok(data=[{"symbol": p.symbol.split(":", 1)[-1], "exchange": p.symbol.split(":", 1)[0], "product": p.product.value,
-                             "quantity": str(p.quantity), "average_price": f"{p.average_price:.2f}", "ltp": p.last_price,
-                             "pnl": round(p.pnl, 2)} for p in await adapter.get_positions()])
+                             "quantity": str(p.quantity), "average_price": f"{p.average_price:.2f}", "ltp": round(p.last_price, 2),
+                             "pnl": round(p.pnl, 2)} for p in await OrderRouter().priced_positions(adapter)])
         if kind == "holdings":
             return ok(data={"holdings": [h.model_dump(mode="json") for h in await adapter.get_holdings()]})
         f = await adapter.get_funds()
@@ -466,8 +471,12 @@ async def ping(request: Request, db: DB) -> Any:
         key, _ = await _key(db, request, body.apikey)
         broker = "paper"
         if key.mode == "live":
-            conn = await db.get(BrokerConnection, key.connection_id) if key.connection_id else None
-            broker = conn.broker if conn else "default live broker"
+            if key.connection_id:
+                conn = await db.get(BrokerConnection, key.connection_id)
+            else:
+                conn = (await db.execute(select(BrokerConnection).where(BrokerConnection.user_id == key.user_id)
+                                         .order_by(BrokerConnection.is_default.desc(), BrokerConnection.id))).scalars().first()
+            broker = (conn.label or conn.broker) if conn else "no broker connected"
         return ok(data={"message": "pong", "broker": broker, "mode": key.mode})
     except HTTPException as exc:
         return fail(str(exc.detail), exc.status_code)
