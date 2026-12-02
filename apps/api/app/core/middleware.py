@@ -80,7 +80,10 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
         self.limiter = SlidingWindowLimiter(limit_per_min, 60.0, prefix="rl:api")
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        if request.url.path.startswith("/api/") and request.method != "OPTIONS":
+        # /api/v1/* (external order API) is limited per API key inside the route: TradingView and other webhook senders
+        # deliver every customer's alerts from a few shared IPs, so a per-IP bucket would throttle unrelated users
+        path = request.url.path
+        if path.startswith("/api/") and not path.startswith("/api/v1/") and request.method != "OPTIONS":
             ident = request.headers.get("authorization", "")[-24:] or (
                 request.client.host if request.client else "anon"
             )

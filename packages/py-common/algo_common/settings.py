@@ -195,6 +195,7 @@ class Settings(BaseSettings):
     # ---- request limits ---------------------------------------------------------
     api_rate_limit_per_min: int = 600
     auth_rate_limit_per_min: int = 30
+    external_api_rate_limit_per_min: int = 300  # per API key on /api/v1/* (webhook senders share IPs)
 
     @field_validator("redis_url", mode="before")
     @classmethod

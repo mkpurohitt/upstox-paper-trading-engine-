@@ -220,3 +220,24 @@ def test_live_unlock_window(client):
     assert client.post("/api/orders/live-lock", headers=h).json() == {"unlocked": False}
     assert client.post("/api/orders", json={"symbol": "NSE:INFY", "side": "BUY", "quantity": 1, "mode": "live"},
                        headers=h).status_code == 401
+
+
+def test_external_api_is_limited_per_key_not_per_ip(client, monkeypatch):
+    from app.core import middleware
+    from app.routes import external
+
+    h = _user(client)
+    key = _key(client, h)
+
+    async def deny(self, ident):
+        return False, 0
+
+    # the global per-IP limiter does not apply to /api/v1 (webhook senders share IPs) ...
+    monkeypatch.setattr(middleware.SlidingWindowLimiter, "hit", deny)
+    assert client.get("/api/brokers/catalog", headers=h).json()["error"]["code"] == "rate_limited"
+    monkeypatch.undo()
+    monkeypatch.setattr(external, "_limiter", None)
+    monkeypatch.setattr(external.SlidingWindowLimiter, "hit", deny)
+    # ... the per-key limiter does, and it answers in the API's own error shape
+    r = client.post("/api/v1/ping", json={"apikey": key})
+    assert r.status_code == 429 and r.json() == {"status": "error", "message": "Too many requests for this API key - slow down and retry"}

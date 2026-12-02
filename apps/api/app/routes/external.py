@@ -23,6 +23,8 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy import select
 
 from algo_common.errors import RiskRejectedError
+from algo_common.ratelimit import SlidingWindowLimiter
+from algo_common.settings import get_settings
 from algo_common.timeutils import IST, now_ist, utcnow
 from algo_db.audit import audit
 from algo_db.models import ApiKey, BrokerConnection, PendingOrder, User
@@ -123,6 +125,16 @@ def fail(message: str, code: int = 400) -> JSONResponse:
     return JSONResponse({"status": "error", "message": message}, status_code=code)
 
 
+_limiter: SlidingWindowLimiter | None = None
+
+
+def _key_limiter() -> SlidingWindowLimiter:
+    global _limiter
+    if _limiter is None:
+        _limiter = SlidingWindowLimiter(get_settings().external_api_rate_limit_per_min, 60.0, prefix="rl:apikey")
+    return _limiter
+
+
 def source_ip(request: Request) -> str:
     """Caller IP for the allow-list. ``X-Forwarded-For`` is only believed when the TCP peer is a private/loopback
     address (our own reverse proxy), and then only its last hop - the one that proxy appended - so a caller on the
@@ -148,6 +160,9 @@ async def _key(db: DB, request: Request, raw: str) -> tuple[ApiKey, User]:
     user = await db.get(User, k.user_id)
     if user is None or not user.is_active:
         raise HTTPException(403, "Account disabled")
+    ok_, _ = await _key_limiter().hit(str(k.id))
+    if not ok_:
+        raise HTTPException(429, "Too many requests for this API key - slow down and retry")
     k.last_used_at = utcnow()
     return k, user
 

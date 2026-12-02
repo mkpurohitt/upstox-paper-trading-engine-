@@ -1,6 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
+.PHONY: help install dev up down logs dev-lite migrate seed test test-api test-web evals lint typecheck fmt gen-api docs-api zip clean
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -42,7 +43,7 @@ e2e: ## Playwright smoke tests (expects web on :3000 and api on :8000)
 	pnpm --filter @algo/web e2e
 
 evals: ## Run AI evals (mock provider by default)
-	uv run python evals/run_evals.py
+	uv run python evals/run_evals.py --min-score 0.85
 
 lint: ## Lint Python + TypeScript
 	uv run ruff check .

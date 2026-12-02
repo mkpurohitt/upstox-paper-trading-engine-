@@ -132,9 +132,22 @@ What was built and how it was checked:
   broker - it is now revoked; the IP allow-list could be bypassed by sending `X-Forwarded-For` - only a private-network proxy's last
   hop is believed; manual live orders were limited to one per 30 s by single-use TOTP codes - replaced with a 15-minute unlock;
   the catalogue test still expected 10 brokers.
-* Tests: 262+ Python tests (broker gateway 127, API including the external API, key management, approval queue, live unlock and
+* Tests: 268 Python tests (broker gateway 128, API including the external API, key management, approval queue, live unlock and
   broker tools), Playwright flows for the connect wizard, API key → webhook → approval → position, and the Trade page on desktop and
   mobile. `make typecheck` now covers the whole broker gateway.
+
+* **Live path, end to end, over real HTTP**: a local stand-in speaking the Symphony XTS protocol (session, profile, balance,
+  orders, modify, cancel, books, holdings, instrument master) was connected through the UI as "Other XTS broker". Verified:
+  wizard → one-click login → master download (cached for the day) → symbol lookup → health check → live ticket order after a
+  15-minute 2FA unlock → positions and the broker's books → live API key → option order (token 40001, lot 65) → limit →
+  modify → cancel → close all → funds, with zero unauthenticated broker calls. This found and fixed four more problems: live order
+  status never left "pending" (the reconciliation routine existed but nothing ran it), broker instrument lookup only matched one
+  substring ("NIFTY 26000 CE" found nothing), positions from brokers without an LTP showed a loss equal to the whole position, and
+  `ping` named no account.
+* **Production build** (`next build` + `next start`): Playwright 37/37 (desktop + mobile; one mobile-only test skipped on desktop),
+  route crawl 0 issues for user and admin, external-API fuzz of 1,511 malformed/hostile requests with 0 server errors. The fuzz also
+  showed that the per-IP limiter would throttle webhook senders that share IPs (fixed: per-key limit, DECISIONS #119). `make evals`
+  was silently a no-op because a folder has the same name (fixed with `.PHONY`); evals score 1.000 on 131 cases.
 
 Not verifiable from this sandbox: real broker endpoints are not reachable here, so no live login or order was sent to any broker.
 Field names come from each broker's published docs; the first live use of each broker should be a small test order (see below).
