@@ -113,9 +113,40 @@ UI flow on the production build (create → research → validation → launch �
 | Server log over the whole run | no exceptions; agent reviews run on schedule |
 | `algo-platform.zip` unpacked into an empty folder: `uv sync --frozen`, `pnpm install --frozen-lockfile`, `scripts/dev.py --reset`, then pytest, the crawl, the scripted flows and the agents flow | stack up in ~22 s; 157 passed; 0 issues |
 
+## Third pass (1 Dec 2026): connect any Indian broker and trade from the app
+
+Scope: let users connect their own broker account and place, modify and cancel orders and read their books, for every Indian broker
+with public API documentation, plus an external order API for TradingView / Python.
+
+What was built and how it was checked:
+
+* **41 broker adapters** (catalogue in ARCHITECTURE.md) behind the existing `BrokerAdapter` interface, each with its documented login
+  flow. Verified with recorded-shape fake transports: login/checksum maths (Kite, Fyers, Upstox, Noren GenAcsTok, Flattrade, Groww,
+  Motilal, IIFL Capital, Rupeezy, Arrow, Paytm, HDFC Sky, Pocketful), order placement for every adapter, modify/cancel, books, and
+  unit conversions (MCX lots for Kite/Vortex, Motilal lots, paise for Sahi/Nubra).
+* **Instrument masters** for every broker that needs tokens; parsers tested on sample files for Noren (zip), XTS (pipe, both
+  layouts), Kite, Upstox, Angel, Dhan, Fyers (headerless), 5paisa, Groww, Definedge, plus garbage-tolerance tests.
+* **Bugs found while building it and fixed**: unauthenticated requests were sent when a session was missing (126 of 164 probed calls
+  across adapters reached the network) - now refused before any request for all 41 adapters; a paper API key could have cancelled a
+  live order by ID - orders are scoped to the key's mode; a live key whose broker was disconnected would have fallen back to another
+  broker - it is now revoked; the IP allow-list could be bypassed by sending `X-Forwarded-For` - only a private-network proxy's last
+  hop is believed; manual live orders were limited to one per 30 s by single-use TOTP codes - replaced with a 15-minute unlock;
+  the catalogue test still expected 10 brokers.
+* Tests: 262+ Python tests (broker gateway 127, API including the external API, key management, approval queue, live unlock and
+  broker tools), Playwright flows for the connect wizard, API key → webhook → approval → position, and the Trade page on desktop and
+  mobile. `make typecheck` now covers the whole broker gateway.
+
+Not verifiable from this sandbox: real broker endpoints are not reachable here, so no live login or order was sent to any broker.
+Field names come from each broker's published docs; the first live use of each broker should be a small test order (see below).
+
 ## What still needs a human before going live
 
 These are not code defects. They are decisions and credentials only the operator can provide (see COMPLIANCE.md §9):
 broker API keys and the static egress IP, exchange Algo-IDs, Razorpay live keys, an LLM API key, SEBI IA/RA status for
 advice, legal pages (terms, privacy, grievance officer), and production secrets (`JWT_SECRET`, `VAULT_MASTER_KEY`).
 Docker images were validated, but no Docker daemon was available to build them in the audit environment.
+
+For broker connectivity specifically: for each broker you enable, register the redirect URL and static IP with that broker, log in
+once, run *Test connection*, check the instrument master loaded, then place and cancel one small limit order far from the market
+and confirm it in the broker's own app. Kotak Neo and ICICI Breeze map symbols by formula rather than a downloaded master; check one
+option and one future order for those two brokers before relying on them.

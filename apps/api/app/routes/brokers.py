@@ -50,7 +50,7 @@ async def _owned(db: DB, user_id: int, conn_id: int) -> BrokerConnection:
 
 @router.get("/catalog", response_model=list[BrokerCatalogItem])
 async def broker_catalog(_: CurrentUser) -> list[dict[str, Any]]:
-    return catalog()
+    return [{**b, "redirect_uri": _redirect_uri(str(b["name"])) if b["auth_type"] == "oauth" else ""} for b in catalog()]
 
 
 @router.get("/connections", response_model=list[ConnectionOut])

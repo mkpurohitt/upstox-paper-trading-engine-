@@ -34,6 +34,7 @@ class BrokerCatalogItem(BaseModel):
     requires_master: bool = False
     generic: bool = False
     sandbox: bool = False
+    redirect_uri: str = Field(default="", description="register this URL in the broker's developer app (OAuth brokers)")
 
 
 class ConnectionIn(BaseModel):
@@ -55,6 +56,8 @@ class ConnectionOut(BaseModel):
     last_synced_at: datetime | None = None
     is_default: bool
     created_at: datetime
+    otp_login: bool = False
+    has_master: bool = False
 
 
 class LoginIn(BaseModel):
@@ -104,6 +107,10 @@ class OrderIn(BaseModel):
     mode: Mode = "paper"
     connection_id: int | None = None
     totp_code: str | None = Field(default=None, description="required for live orders (2FA step-up)")
+
+
+class LiveUnlockIn(BaseModel):
+    totp_code: str = Field(min_length=6, max_length=8)
 
 
 class ModifyIn(BaseModel):

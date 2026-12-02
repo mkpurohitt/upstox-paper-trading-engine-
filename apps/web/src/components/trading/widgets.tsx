@@ -45,8 +45,30 @@ export function useOrders(params: { mode?: string; deployment_id?: number; today
   return q;
 }
 
-export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mode?: "paper" | "live"; defaultSymbol?: string }) {
+export function useLiveUnlock(enabled: boolean) {
+  return useQuery({
+    queryKey: ["live-unlock"],
+    queryFn: () => apiJson<{ unlocked: boolean; seconds: number }>("/api/orders/live-unlock"),
+    enabled,
+    refetchInterval: 30_000,
+  });
+}
+
+export function OrderTicket({
+  mode = "paper",
+  defaultSymbol = "NSE:SBIN",
+  connectionId,
+  accountLabel,
+}: {
+  mode?: "paper" | "live";
+  defaultSymbol?: string;
+  connectionId?: number;
+  accountLabel?: string;
+}) {
   const qc = useQueryClient();
+  const live = mode === "live";
+  const unlock = useLiveUnlock(live);
+  const [code, setCode] = React.useState("");
   const [symbol, setSymbol] = React.useState(defaultSymbol);
   const [side, setSide] = React.useState<"BUY" | "SELL">("BUY");
   const [qty, setQty] = React.useState(1);
@@ -66,7 +88,18 @@ export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mo
     mutationFn: () =>
       unwrap(
         api.POST("/api/orders", {
-          body: { symbol, side, quantity: qty, order_type: type, product, price: price === "" ? null : price, trigger_price: trigger === "" ? null : trigger, mode },
+          body: {
+            symbol,
+            side,
+            quantity: qty,
+            order_type: type,
+            product,
+            price: price === "" ? null : price,
+            trigger_price: trigger === "" ? null : trigger,
+            mode,
+            connection_id: live ? (connectionId ?? null) : null,
+            totp_code: live && code ? code : null,
+          },
         }),
       ),
     onSuccess: (rows) => {
@@ -77,6 +110,11 @@ export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mo
       else toast.info(`${head}: ${r.status_message || r.status}`);
       void qc.invalidateQueries({ queryKey: ["positions"] });
       void qc.invalidateQueries({ queryKey: ["orders"] });
+      void qc.invalidateQueries({ queryKey: ["broker-book"] });
+      if (live) {
+        setCode("");
+        void qc.invalidateQueries({ queryKey: ["live-unlock"] });
+      }
     },
     onError: (e: Error) => {
       const d = e instanceof ApiError ? (e.details as { decision?: { rule?: string } } | undefined) : undefined;
@@ -87,7 +125,7 @@ export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mo
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle>Order ticket</CardTitle>
-        <Badge variant={mode === "live" ? "loss" : "info"}>{mode}</Badge>
+        <Badge variant={live ? "loss" : "info"}>{live ? `live${accountLabel ? ` · ${accountLabel}` : ""}` : "paper"}</Badge>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -123,7 +161,22 @@ export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mo
             </Field>
           )}
         </div>
-        <Button variant={side === "BUY" ? "profit" : "loss"} loading={m.isPending} onClick={() => m.mutate()}>
+        {live &&
+          (unlock.data?.unlocked ? (
+            <p className="rounded-md bg-loss/10 px-2 py-1.5 text-2xs">
+              Live trading unlocked for {Math.ceil((unlock.data.seconds ?? 0) / 60)} more min. Orders go to your real broker account.
+            </p>
+          ) : (
+            <Field label="Authenticator code (unlocks live orders for 15 min)">
+              <Input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.trim())} placeholder="123456" />
+            </Field>
+          ))}
+        <Button
+          variant={side === "BUY" ? "profit" : "loss"}
+          loading={m.isPending}
+          disabled={live && !unlock.data?.unlocked && code.length < 6}
+          onClick={() => m.mutate()}
+        >
           {side} {qty} · ≈ {ltp ? compactInr(ltp * qty) : "—"}
         </Button>
         {closed && (
@@ -131,7 +184,9 @@ export function OrderTicket({ mode = "paper", defaultSymbol = "NSE:SBIN" }: { mo
             {exchange} is closed. {mode === "paper" ? "Paper orders are queued as after-market orders and fill at the next open." : "Your broker may reject or queue this order (AMO)."}
           </p>
         )}
-        <p className="text-2xs text-muted-foreground">Every order passes the pre-trade risk engine. Paper fills use live prices with {mode === "paper" ? "5 bps" : "real"} slippage.</p>
+        <p className="text-2xs text-muted-foreground">
+          Every order passes the pre-trade risk engine{live ? ", carries your Algo-ID and is written to the audit log." : ". Paper fills use live prices with 5 bps slippage."}
+        </p>
       </CardContent>
     </Card>
   );
@@ -204,17 +259,20 @@ export function PositionsTable({ mode = "paper", connectionId }: { mode?: string
     queryKey: ["positions", mode, connectionId],
     queryFn: () => unwrap(api.GET("/api/positions", { params: { query: { mode, connection_id: connectionId } } })),
     refetchInterval: 10_000,
+    retry: mode === "live" ? 0 : 3,
   });
   const rows = (q.data ?? []).filter((p) => p.quantity !== 0 || p.realised_pnl !== 0);
   const live = useTicks(rows.filter((p) => p.quantity).map((p) => p.symbol));
   const sq = useMutation({
-    mutationFn: () => unwrap(api.POST("/api/positions/square-off", { params: { query: { mode } } })),
+    mutationFn: () => unwrap(api.POST("/api/positions/square-off", { params: { query: { mode, connection_id: connectionId } } })),
     onSuccess: (r) => {
       toast.success(`Placed ${r.length} square-off order(s)`);
       void qc.invalidateQueries({ queryKey: ["positions"] });
     },
+    onError: (e: Error) => toast.error(mode === "live" && e.message.includes("2FA") ? "Unlock live trading in the order ticket first (authenticator code)" : e.message),
   });
   if (q.isLoading) return <Skeleton className="h-32" />;
+  if (q.isError) return <EmptyState title="Positions unavailable" description={(q.error as Error).message} />;
   if (!rows.length) return <EmptyState title="No positions" description="Open positions and today's realised P&L show here." />;
   let total = 0;
   const body = rows.map((p) => {
@@ -267,8 +325,13 @@ export function PositionsTable({ mode = "paper", connectionId }: { mode?: string
   );
 }
 
-export function FundsStrip({ mode = "paper" }: { mode?: string }) {
-  const q = useQuery({ queryKey: ["funds", mode], queryFn: () => unwrap(api.GET("/api/funds", { params: { query: { mode } } })), refetchInterval: 15_000 });
+export function FundsStrip({ mode = "paper", connectionId }: { mode?: string; connectionId?: number }) {
+  const q = useQuery({
+    queryKey: ["funds", mode, connectionId],
+    queryFn: () => unwrap(api.GET("/api/funds", { params: { query: { mode, connection_id: connectionId } } })),
+    refetchInterval: 15_000,
+    retry: mode === "live" ? 0 : 3,
+  });
   const f = q.data;
   return (
     <div className="grid grid-cols-3 gap-2">

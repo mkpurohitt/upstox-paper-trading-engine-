@@ -9,16 +9,57 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import select
 
 from algo_common.errors import RiskRejectedError
-from algo_common.timeutils import IST, now_ist
+from algo_common.timeutils import IST, now_ist, utcnow
 from algo_db.models import Order as OrderRow
 from algo_db.models import Trade as TradeRow
 from app.core.deps import DB, CurrentUser, client_ip, verify_step_up
-from app.schemas.trading import FundsOut, ModifyIn, OrderIn, OrderOut, PositionOut, TradeOut
+from app.schemas.trading import FundsOut, LiveUnlockIn, ModifyIn, OrderIn, OrderOut, PositionOut, TradeOut
 from broker_gateway.base import BrokerError
 from broker_gateway.models import ModifyRequest, OrderRequest
 from broker_gateway.router import OrderRouter
 
 router = APIRouter(prefix="/api", tags=["orders"])
+
+LIVE_UNLOCK_S = 15 * 60
+
+
+async def live_step_up(db: DB, user: Any, code: str | None) -> None:
+    """Live orders need 2FA. A fresh code unlocks live trading for 15 minutes, so an active trader is not asked for a
+    new authenticator code (one per 30-second step) before every order; without a code an unexpired unlock is required."""
+    from algo_common.kv import get_kv
+
+    kv = get_kv()
+    if code:
+        await verify_step_up(db, user, code)
+        await kv.set(f"live_unlock:{user.id}", str(utcnow().timestamp() + LIVE_UNLOCK_S), ttl=LIVE_UNLOCK_S)
+        return
+    if not user.totp_enabled:
+        raise HTTPException(403, "Enable two-factor authentication to trade live")
+    if not await kv.get(f"live_unlock:{user.id}"):
+        raise HTTPException(401, "A fresh 2FA code is required for live trading")
+
+
+@router.post("/orders/live-unlock")
+async def live_unlock(body: LiveUnlockIn, user: CurrentUser, db: DB) -> dict[str, Any]:
+    await live_step_up(db, user, body.totp_code)
+    return {"unlocked": True, "seconds": LIVE_UNLOCK_S}
+
+
+@router.get("/orders/live-unlock")
+async def live_unlock_status(user: CurrentUser) -> dict[str, Any]:
+    from algo_common.kv import get_kv
+
+    until = await get_kv().get(f"live_unlock:{user.id}")
+    left = max(0, int(float(until) - utcnow().timestamp())) if until else 0
+    return {"unlocked": left > 0, "seconds": left}
+
+
+@router.post("/orders/live-lock")
+async def live_lock(user: CurrentUser) -> dict[str, Any]:
+    from algo_common.kv import get_kv
+
+    await get_kv().delete(f"live_unlock:{user.id}")
+    return {"unlocked": False}
 
 
 def _err(exc: Exception) -> HTTPException:
@@ -32,7 +73,7 @@ def _err(exc: Exception) -> HTTPException:
 @router.post("/orders", response_model=list[OrderOut], status_code=201)
 async def place(body: OrderIn, user: CurrentUser, db: DB, request: Request) -> list[OrderRow]:
     if body.mode == "live":
-        await verify_step_up(db, user, body.totp_code)
+        await live_step_up(db, user, body.totp_code)
     try:
         req = OrderRequest(symbol=body.symbol, side=body.side, quantity=body.quantity, order_type=body.order_type,
                            product=body.product, price=body.price, trigger_price=body.trigger_price, tag="manual")
@@ -99,7 +140,7 @@ async def positions(user: CurrentUser, db: DB, mode: str = "paper", connection_i
 async def square_off(user: CurrentUser, db: DB, mode: str = "paper", connection_id: int | None = None,
                      totp_code: str | None = None) -> list[OrderRow]:
     if mode == "live":
-        await verify_step_up(db, user, totp_code)
+        await live_step_up(db, user, totp_code)
     return await OrderRouter().square_off(db, user.id, mode=mode, connection_id=connection_id, actor="user")
 
 

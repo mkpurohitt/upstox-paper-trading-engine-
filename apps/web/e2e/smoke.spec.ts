@@ -109,6 +109,79 @@ test.describe("workspace pages", () => {
     await expect(page.getByText("Positions").first()).toBeVisible();
   });
 
+  test("broker wizard: search the catalog, read setup steps and the redirect URL", async ({ authed: page }) => {
+    await page.goto("/profile?tab=brokers");
+    await expect(page.getByText(/Indian brokers supported/)).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: /Add broker|Connect a broker/ }).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: /Zerodha/ })).toBeVisible();
+    await dialog.getByRole("radio", { name: /XTS/ }).click();
+    await expect(dialog.getByRole("button", { name: /5paisa \(XTS\)/ })).toBeVisible();
+    await dialog.getByRole("radio", { name: "All" }).click();
+    await dialog.getByLabel("Search brokers").fill("flattrade");
+    await dialog.getByRole("button", { name: /Flattrade/ }).click();
+    await expect(dialog.getByText(/Redirect URL to register/)).toBeVisible();
+    await expect(dialog.locator("input[readonly]")).toHaveValue(/\/api\/brokers\/flattrade\/callback$/);
+    await expect(dialog.getByRole("button", { name: /Save & continue/ })).toBeDisabled(); // required fields empty
+    await dialog.getByRole("button", { name: "Back to broker list" }).click();
+    await expect(dialog.getByLabel("Search brokers")).toBeVisible();
+  });
+
+  test("API key -> webhook order -> approve in the action centre -> paper position", async ({ authed: page }) => {
+    await page.goto("/profile?tab=api");
+    await page.getByRole("button", { name: /New key/ }).click();
+    const dialog = page.getByRole("dialog");
+    const keyName = `e2e ${Date.now()}`;
+    await dialog.getByPlaceholder(/TradingView breakout/).fill(keyName);
+    await dialog.getByRole("switch", { name: "Require approval" }).click();
+    await dialog.getByRole("button", { name: /Create paper key/ }).click();
+    const keyBox = page.locator("input[readonly]").first();
+    await expect(keyBox).toHaveValue(/^ak_/);
+    const key = await keyBox.inputValue();
+    await page.reload(); // the plaintext key is shown once: after a reload only its prefix remains
+    await expect(page.locator("input[readonly]")).toHaveCount(0);
+    await expect(page.getByText(`${key.slice(0, 10)}…`, { exact: false })).toBeVisible();
+    await page.getByRole("tab", { name: "TradingView" }).click();
+    await expect(page.getByText(/strategy\.order\.action/)).toBeVisible();
+    await expect(page.getByText(/YOUR_API_KEY/).first()).toBeVisible();
+
+    const strategy = `e2e-${Date.now().toString(36)}`; // the demo account is shared by parallel desktop/mobile runs
+    const res = await page.request.post("/api/v1/placeorder", {
+      data: { apikey: key, strategy, exchange: "NSE", symbol: "ITC", action: "BUY", quantity: 2, pricetype: "MARKET", product: "MIS" },
+    });
+    expect((await res.json()).orderid).toMatch(/^PENDING-/);
+
+    await page.goto("/action-center");
+    const card = page.getByRole("article", { name: `place order from ${strategy}` });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card).toContainText("NSE:ITC");
+    await card.getByRole("button", { name: /Approve/ }).click();
+    await expect(page.getByText("Order sent")).toBeVisible();
+    await page.getByRole("tab", { name: "History" }).click();
+    await expect(page.getByRole("article", { name: `place order from ${strategy}` })).toContainText("approved");
+
+    await page.goto("/trade");
+    await expect(page.getByRole("cell", { name: "NSE:ITC" }).first()).toBeVisible({ timeout: 30_000 });
+
+    // tidy up through the UI (revoking asks for confirmation) so repeated runs never hit the 10-active-keys cap
+    await page.goto("/profile?tab=api");
+    page.once("dialog", (d) => void d.accept());
+    await page.getByRole("button", { name: `Revoke ${keyName}` }).click();
+    await expect(page.getByText("Key revoked")).toBeVisible();
+    const gone = await page.request.post("/api/v1/ping", { data: { apikey: key } });
+    expect(gone.status()).toBe(403);
+  });
+
+  test("trade page: paper ticket by default, account switcher present", async ({ authed: page }) => {
+    await page.goto("/trade");
+    await expect(page.getByRole("heading", { name: "Trade" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByLabel("Trading account")).toBeVisible();
+    await expect(page.getByText("Order ticket")).toBeVisible();
+    await page.getByRole("button", { name: /^BUY 1/ }).click();
+    // filled in market hours, queued as an after-market order otherwise - either way it lands in the blotter
+    await expect(page.getByRole("row", { name: /NSE:SBIN BUY/ }).first()).toBeVisible({ timeout: 30_000 });
+  });
+
   test("news, portfolio and profile render", async ({ authed: page }) => {
     await page.goto("/news");
     await expect(page.getByText(/News sentiment/)).toBeVisible({ timeout: 60_000 });

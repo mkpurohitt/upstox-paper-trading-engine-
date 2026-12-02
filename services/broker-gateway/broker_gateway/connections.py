@@ -91,5 +91,5 @@ def public_view(conn: BrokerConnection) -> dict[str, Any]:
         "label": conn.label, "client_id": mask(conn.client_id, 3) if conn.client_id else "", "status":
         "expired" if conn.status == "connected" and is_expired(conn) else conn.status, "status_message": conn.status_message,
         "token_expires_at": conn.token_expires_at, "last_synced_at": conn.last_synced_at, "is_default": conn.is_default,
-        "created_at": conn.created_at,
+        "created_at": conn.created_at, "otp_login": cls.otp_login, "has_master": cls.master_spec is not None,
     }

@@ -198,3 +198,25 @@ def test_broker_catalog_and_connection_tools(client):
     assert client.delete(f"/api/brokers/connections/{cid}", headers=h).status_code == 200
     k = client.get("/api/account/api-keys", headers=h).json()[0]
     assert k["revoked_at"] is not None and k["connection_id"] is None
+
+
+def test_live_unlock_window(client):
+    h = _user(client)
+    assert client.post("/api/orders/live-unlock", json={"totp_code": "123456"}, headers=h).status_code == 403  # no 2FA
+    setup = client.post("/api/auth/2fa/setup", headers=h).json()
+    client.post("/api/auth/2fa/enable", headers=h, json={"code": pyotp.TOTP(setup["secret"]).now()})
+    assert client.get("/api/orders/live-unlock", headers=h).json() == {"unlocked": False, "seconds": 0}
+    # without an unlock or code a live order is refused before any broker is contacted
+    r = client.post("/api/orders", json={"symbol": "NSE:INFY", "side": "BUY", "quantity": 1, "mode": "live"}, headers=h)
+    assert r.status_code == 401
+    assert client.post("/api/orders/live-unlock", json={"totp_code": "000000"}, headers=h).status_code == 401
+    code = pyotp.TOTP(setup["secret"]).at(int(time.time()) + 30)
+    assert client.post("/api/orders/live-unlock", json={"totp_code": code}, headers=h).json()["unlocked"] is True
+    st = client.get("/api/orders/live-unlock", headers=h).json()
+    assert st["unlocked"] and 890 <= st["seconds"] <= 900
+    # unlocked: the order now reaches the broker step (no broker connected -> a clear error, not a 2FA prompt)
+    r = client.post("/api/orders", json={"symbol": "NSE:INFY", "side": "BUY", "quantity": 1, "mode": "live"}, headers=h)
+    assert r.status_code not in (401, 403) and "broker" in r.text.lower()
+    assert client.post("/api/orders/live-lock", headers=h).json() == {"unlocked": False}
+    assert client.post("/api/orders", json={"symbol": "NSE:INFY", "side": "BUY", "quantity": 1, "mode": "live"},
+                       headers=h).status_code == 401

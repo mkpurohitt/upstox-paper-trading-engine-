@@ -2393,6 +2393,329 @@
         }
       }
     },
+    "/api/brokers/connections/{conn_id}/otp": {
+      "post": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Request Otp",
+        "description": "Brokers that send an SMS / e-mail OTP: trigger it and keep the pending token (encrypted) for the login call.",
+        "operationId": "request_otp_api_brokers_connections__conn_id__otp_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers/connections/{conn_id}/master": {
+      "get": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Master Status",
+        "operationId": "master_status_api_brokers_connections__conn_id__master_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers/connections/{conn_id}/master/refresh": {
+      "post": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Master Refresh",
+        "operationId": "master_refresh_api_brokers_connections__conn_id__master_refresh_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers/connections/{conn_id}/instruments": {
+      "get": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Broker Instruments",
+        "description": "How a canonical symbol maps onto this broker (search the broker's master).",
+        "operationId": "broker_instruments_api_brokers_connections__conn_id__instruments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrokerInstrumentOut"
+                  },
+                  "title": "Response Broker Instruments Api Brokers Connections  Conn Id  Instruments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers/connections/{conn_id}/test": {
+      "post": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Test Connection",
+        "operationId": "test_connection_api_brokers_connections__conn_id__test_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionTestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers/connections/{conn_id}/book/{kind}": {
+      "get": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "Broker Book",
+        "description": "The broker's own order / trade / position / holding book, normalised (includes orders placed outside AlgoDesk).",
+        "operationId": "broker_book_api_brokers_connections__conn_id__book__kind__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Broker Book Api Brokers Connections  Conn Id  Book  Kind  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/brokers/connections/{conn_id}/funds": {
       "get": {
         "tags": [
@@ -2532,6 +2855,108 @@
             }
           }
         }
+      }
+    },
+    "/api/orders/live-unlock": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Live Unlock Status",
+        "operationId": "live_unlock_status_api_orders_live_unlock_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Live Unlock Status Api Orders Live Unlock Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Live Unlock",
+        "operationId": "live_unlock_api_orders_live_unlock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveUnlockIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Live Unlock Api Orders Live Unlock Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/orders/live-lock": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Live Lock",
+        "operationId": "live_lock_api_orders_live_lock_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Live Lock Api Orders Live Lock Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/orders": {
@@ -9341,6 +9766,575 @@
           }
         }
       }
+    },
+    "/api/v1/placeorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Placeorder",
+        "operationId": "placeorder_api_v1_placeorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Placeorder Api V1 Placeorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/placesmartorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Placesmartorder",
+        "operationId": "placesmartorder_api_v1_placesmartorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Placesmartorder Api V1 Placesmartorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/basketorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Basketorder",
+        "operationId": "basketorder_api_v1_basketorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Basketorder Api V1 Basketorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/splitorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Splitorder",
+        "operationId": "splitorder_api_v1_splitorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Splitorder Api V1 Splitorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modifyorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Modifyorder",
+        "operationId": "modifyorder_api_v1_modifyorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Modifyorder Api V1 Modifyorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cancelorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Cancelorder",
+        "operationId": "cancelorder_api_v1_cancelorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Cancelorder Api V1 Cancelorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cancelallorder": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Cancelallorder",
+        "operationId": "cancelallorder_api_v1_cancelallorder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Cancelallorder Api V1 Cancelallorder Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/closeposition": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Closeposition",
+        "operationId": "closeposition_api_v1_closeposition_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Closeposition Api V1 Closeposition Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orderstatus": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Orderstatus",
+        "operationId": "orderstatus_api_v1_orderstatus_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Orderstatus Api V1 Orderstatus Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openposition": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Openposition",
+        "operationId": "openposition_api_v1_openposition_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Openposition Api V1 Openposition Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orderbook": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Orderbook",
+        "operationId": "orderbook_api_v1_orderbook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Orderbook Api V1 Orderbook Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tradebook": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Tradebook",
+        "operationId": "tradebook_api_v1_tradebook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Tradebook Api V1 Tradebook Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/positionbook": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Positionbook",
+        "operationId": "positionbook_api_v1_positionbook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Positionbook Api V1 Positionbook Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/holdings": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Holdings",
+        "operationId": "holdings_api_v1_holdings_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Holdings Api V1 Holdings Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/funds": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Funds",
+        "operationId": "funds_api_v1_funds_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Funds Api V1 Funds Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ping": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Ping",
+        "operationId": "ping_api_v1_ping_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Ping Api V1 Ping Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/api-keys": {
+      "get": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "List Keys",
+        "operationId": "list_keys_api_account_api_keys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Keys Api Account Api Keys Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Create Key",
+        "operationId": "create_key_api_account_api_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/account/api-keys/{key_id}": {
+      "delete": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Revoke Key",
+        "operationId": "revoke_key_api_account_api_keys__key_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/pending-orders": {
+      "get": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Pending Orders",
+        "operationId": "pending_orders_api_account_pending_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "pending",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingOut"
+                  },
+                  "title": "Response Pending Orders Api Account Pending Orders Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/pending-orders/{pending_id}/{decision}": {
+      "post": {
+        "tags": [
+          "external-api"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_account_pending_orders__pending_id___decision__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pending_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pending Id"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "approve",
+                "reject"
+              ],
+              "type": "string",
+              "title": "Decision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10089,6 +11083,158 @@
         "type": "object",
         "title": "AlertPatch"
       },
+      "ApiKeyIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Name",
+            "default": ""
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "paper",
+              "live"
+            ],
+            "title": "Mode",
+            "default": "paper"
+          },
+          "connection_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection Id"
+          },
+          "require_approval": {
+            "type": "boolean",
+            "title": "Require Approval",
+            "default": false
+          },
+          "allowed_ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Allowed Ips"
+          },
+          "totp_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totp Code"
+          }
+        },
+        "type": "object",
+        "title": "ApiKeyIn"
+      },
+      "ApiKeyOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "connection_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection Id"
+          },
+          "require_approval": {
+            "type": "boolean",
+            "title": "Require Approval"
+          },
+          "allowed_ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Ips"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "mode",
+          "connection_id",
+          "require_approval",
+          "allowed_ips",
+          "last_used_at",
+          "created_at",
+          "revoked_at"
+        ],
+        "title": "ApiKeyOut"
+      },
       "AuthProvidersOut": {
         "properties": {
           "password": {
@@ -10662,6 +11808,58 @@
             },
             "type": "array",
             "title": "Credential Fields"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family",
+            "default": ""
+          },
+          "exchanges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exchanges",
+            "default": []
+          },
+          "setup_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Setup Steps",
+            "default": []
+          },
+          "otp_login": {
+            "type": "boolean",
+            "title": "Otp Login",
+            "default": false
+          },
+          "has_master": {
+            "type": "boolean",
+            "title": "Has Master",
+            "default": false
+          },
+          "requires_master": {
+            "type": "boolean",
+            "title": "Requires Master",
+            "default": false
+          },
+          "generic": {
+            "type": "boolean",
+            "title": "Generic",
+            "default": false
+          },
+          "sandbox": {
+            "type": "boolean",
+            "title": "Sandbox",
+            "default": false
+          },
+          "redirect_uri": {
+            "type": "string",
+            "title": "Redirect Uri",
+            "description": "register this URL in the broker's developer app (OAuth brokers)",
+            "default": ""
           }
         },
         "type": "object",
@@ -10674,6 +11872,77 @@
           "credential_fields"
         ],
         "title": "BrokerCatalogItem"
+      },
+      "BrokerInstrumentOut": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "exchange": {
+            "type": "string",
+            "title": "Exchange"
+          },
+          "brsymbol": {
+            "type": "string",
+            "title": "Brsymbol"
+          },
+          "brexchange": {
+            "type": "string",
+            "title": "Brexchange"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "lot_size": {
+            "type": "integer",
+            "title": "Lot Size"
+          },
+          "tick_size": {
+            "type": "number",
+            "title": "Tick Size"
+          },
+          "expiry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strike"
+          },
+          "instrument_type": {
+            "type": "string",
+            "title": "Instrument Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "exchange",
+          "brsymbol",
+          "brexchange",
+          "token",
+          "lot_size",
+          "tick_size",
+          "instrument_type"
+        ],
+        "title": "BrokerInstrumentOut"
       },
       "Candle": {
         "properties": {
@@ -11041,6 +12310,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "otp_login": {
+            "type": "boolean",
+            "title": "Otp Login",
+            "default": false
+          },
+          "has_master": {
+            "type": "boolean",
+            "title": "Has Master",
+            "default": false
           }
         },
         "type": "object",
@@ -11056,6 +12335,42 @@
           "created_at"
         ],
         "title": "ConnectionOut"
+      },
+      "ConnectionTestOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "profile": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Profile",
+            "default": {}
+          },
+          "funds": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Funds",
+            "default": {}
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "ConnectionTestOut"
       },
       "ConsentIn": {
         "properties": {
@@ -12794,6 +14109,21 @@
         ],
         "title": "ListingIn"
       },
+      "LiveUnlockIn": {
+        "properties": {
+          "totp_code": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 6,
+            "title": "Totp Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totp_code"
+        ],
+        "title": "LiveUnlockIn"
+      },
       "LoginOut": {
         "properties": {
           "requires_2fa": {
@@ -13011,6 +14341,67 @@
           "ts"
         ],
         "title": "MarketStatus"
+      },
+      "MasterStatusOut": {
+        "properties": {
+          "broker": {
+            "type": "string",
+            "title": "Broker"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows",
+            "default": 0
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "trading_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trading Day"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "default": false
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "broker"
+        ],
+        "title": "MasterStatusOut"
       },
       "McpToolOut": {
         "properties": {
@@ -14356,6 +15747,77 @@
         },
         "type": "object",
         "title": "PayoffIn"
+      },
+      "PendingOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          },
+          "source_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ip"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "key_name": {
+            "type": "string",
+            "title": "Key Name",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "payload",
+          "status",
+          "result",
+          "source_ip",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "PendingOut"
       },
       "PlanOut": {
         "properties": {
@@ -17399,6 +18861,32 @@
               }
             ],
             "title": "Totp"
+          },
+          "otp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otp",
+            "description": "emailed / SMS one-time password (OTP brokers)"
+          },
+          "access_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Token",
+            "description": "token-login brokers: today's token"
           }
         },
         "type": "object",

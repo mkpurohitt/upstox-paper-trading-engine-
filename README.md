@@ -45,9 +45,25 @@ deploy flow with 2FA.
 **Live** — paper, live (2FA + step-up code) or notify-only deployments; per-deployment risk limits; logs, orders and P&L streaming;
 pause, resume, square-off and stop; a paper-trading desk; a user kill switch and a platform kill switch.
 
-**Brokers** — Upstox, Zerodha, Angel One, Dhan, Fyers, Kotak Neo, 5paisa, ICICI Breeze, Alice Blue and Shoonya, plus the default
-paper broker. Credentials are AES-GCM encrypted. Every order passes the risk engine (kill switches, allow-lists, size and position
-caps, orders/minute, the SEBI orders/second threshold, daily loss) and is tagged with an Algo-ID and written to a hash-chained audit log.
+**Brokers** — connect your own account at **41 Indian brokers with public trading APIs** and trade from the app: Zerodha, Upstox,
+Angel One, Dhan (+ sandbox), Fyers, Kotak Neo, ICICI Direct, 5paisa, Alice Blue, Groww, Paytm Money, Motilal Oswal, m.Stock, Samco,
+IIFL Capital, Nuvama, INDmoney, HDFC Sky, HDFC Securities, Pocketful, Rupeezy, Arrow, Definedge, Firstock, Tradejini, Sahi, Nubra;
+the Noren OMS brokers (Shoonya, Flattrade, Zebu, TradeSmart, or any other Noren broker by URL) and the Symphony XTS brokers (IIFL, 5paisa
+XTS, Indiabulls, Wisdom Capital, Compositedge, Jainam, RMoney, or any other XTS broker by URL) — plus the default paper broker. A
+connect wizard shows each broker's setup steps, the redirect URL to register and the right login (browser OAuth, TOTP auto-login,
+pasted token, one-click key, or SMS/e-mail OTP). Each broker's **instrument master** is downloaded after login and every trading
+morning so symbols, tokens, lot sizes and tick sizes map exactly (`NSE:SBIN`, `NFO:NIFTY29DEC2626000CE`, `MCX:CRUDEOIL16DEC26FUT`).
+Credentials and sessions are AES-GCM encrypted per user; no request is ever sent to a broker without a session. Every order passes the
+risk engine (kill switches, allow-lists, size and position caps, orders/minute, the SEBI orders/second threshold, daily loss), is
+sliced at the exchange freeze quantity, tagged with an Algo-ID and written to a hash-chained audit log.
+
+**Trade · API & webhooks · Action centre** — a trading desk for the paper account or any connected broker account: order ticket
+(live orders unlock for 15 minutes with an authenticator code), funds, positions with square-off, AlgoDesk's order log and the
+broker's own order book, trade book and holdings. **API keys** let TradingView, Chartink, Amibroker, Excel or Python place orders
+through `POST /api/v1/placeorder` and friends (smart/target-position, basket, split, modify, cancel, cancel-all, close, order status,
+books, funds) using the widely used OpenAlgo request format, so existing alert templates work after changing the URL. Keys are hashed,
+shown once, paper or live (live needs a fresh 2FA code), optionally locked to source IPs, and can require one-click approval of every
+order in the **Action centre**.
 
 **Charts** — a full charting terminal in Analysis: 15 timeframes (1m … 4h, D, W, M, plus custom minutes, all aligned to
 the 09:15 session open), 9 chart types (candles, hollow candles, Heikin Ashi, bars, line, area, baseline, Renko, line break),
@@ -112,6 +128,21 @@ Out of the box every screen runs on a realistic simulated market. To switch the 
    prices update by polling quotes every 2 seconds instead.
 
 Read COMPLIANCE.md §10 before showing exchange data to other users commercially.
+
+### Connect your broker and trade live
+
+1. Turn on two-factor authentication (**Profile → Security**). Live trading always needs it.
+2. **Profile → Brokers → Add broker**, pick your broker and follow the steps shown. For browser-login brokers, create an app in the
+   broker's developer portal and register the **redirect URL** the wizard shows (`{API_BASE_URL}/api/brokers/<broker>/callback`;
+   it must be reachable from your browser, so use your public URL in production). Paste the app key/secret and save.
+3. Click **Log in** (or follow the broker's own login page). Sessions last one trading day; log in each morning. The broker's
+   instrument list downloads in the background (Tools → Instrument master shows progress and lets you look up how a symbol maps).
+4. Register the server's static egress IP with your broker (SEBI requirement; see ARCHITECTURE.md → Static egress IP).
+5. **Trade** → choose the account → enter an authenticator code to unlock live orders for 15 minutes → place orders, watch positions
+   and the broker's own books. Or create an **API key** (Profile → API & webhooks) for TradingView / Python, optionally with approval
+   in the **Action centre**.
+
+Test the whole flow first with a paper API key, or with **Dhan (sandbox)** if you have a Dhan sandbox token.
 
 ### Accounts (development only)
 

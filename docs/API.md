@@ -201,6 +201,9 @@ Legend: 🔓 public · 👤 signed-in user · 🛡 admin only. Generated from th
 | 👤 | `GET` | `/api/funds` | Funds |
 | 👤 | `GET` | `/api/orders` | Orders |
 | 👤 | `POST` | `/api/orders` | Place |
+| 👤 | `POST` | `/api/orders/live-lock` | Live Lock |
+| 👤 | `GET` | `/api/orders/live-unlock` | Live Unlock Status |
+| 👤 | `POST` | `/api/orders/live-unlock` | Live Unlock |
 | 👤 | `PATCH` | `/api/orders/{order_id}` | Modify |
 | 👤 | `POST` | `/api/orders/{order_id}/cancel` | Cancel |
 | 👤 | `GET` | `/api/positions` | Positions |
@@ -215,10 +218,16 @@ Legend: 🔓 public · 👤 signed-in user · 🛡 admin only. Generated from th
 | 👤 | `GET` | `/api/brokers/connections` | Connections |
 | 👤 | `POST` | `/api/brokers/connections` | Add Connection |
 | 👤 | `DELETE` | `/api/brokers/connections/{conn_id}` | Disconnect |
+| 👤 | `GET` | `/api/brokers/connections/{conn_id}/book/{kind}` | The broker's own order / trade / position / holding book, normalised (includes orders placed outside AlgoDesk). |
 | 👤 | `POST` | `/api/brokers/connections/{conn_id}/default` | Make Default |
 | 👤 | `GET` | `/api/brokers/connections/{conn_id}/funds` | Funds |
+| 👤 | `GET` | `/api/brokers/connections/{conn_id}/instruments` | How a canonical symbol maps onto this broker (search the broker's master). |
 | 👤 | `POST` | `/api/brokers/connections/{conn_id}/login` | Login |
+| 👤 | `GET` | `/api/brokers/connections/{conn_id}/master` | Master Status |
+| 👤 | `POST` | `/api/brokers/connections/{conn_id}/master/refresh` | Master Refresh |
 | 👤 | `GET` | `/api/brokers/connections/{conn_id}/oauth-url` | Oauth Url |
+| 👤 | `POST` | `/api/brokers/connections/{conn_id}/otp` | Brokers that send an SMS / e-mail OTP: trigger it and keep the pending token (encrypted) for the login call. |
+| 👤 | `POST` | `/api/brokers/connections/{conn_id}/test` | Test Connection |
 
 ### Risk & kill switch
 
@@ -377,4 +386,30 @@ Legend: 🔓 public · 👤 signed-in user · 🛡 admin only. Generated from th
 | 👤 | `PUT` | `/api/charts/layouts/{layout_id}` | Update Layout |
 | 👤 | `GET` | `/api/charts/source` | Source |
 
-_197 operations across 162 paths._
+### External-Api
+
+| | Method | Path | Description |
+|---|---|---|---|
+| 👤 | `GET` | `/api/account/api-keys` | List Keys |
+| 👤 | `POST` | `/api/account/api-keys` | Create Key |
+| 👤 | `DELETE` | `/api/account/api-keys/{key_id}` | Revoke Key |
+| 👤 | `GET` | `/api/account/pending-orders` | Pending Orders |
+| 👤 | `POST` | `/api/account/pending-orders/{pending_id}/{decision}` | Decide |
+| 👤 | `POST` | `/api/v1/basketorder` | Basketorder |
+| 👤 | `POST` | `/api/v1/cancelallorder` | Cancelallorder |
+| 👤 | `POST` | `/api/v1/cancelorder` | Cancelorder |
+| 👤 | `POST` | `/api/v1/closeposition` | Closeposition |
+| 👤 | `POST` | `/api/v1/funds` | Funds |
+| 👤 | `POST` | `/api/v1/holdings` | Holdings |
+| 👤 | `POST` | `/api/v1/modifyorder` | Modifyorder |
+| 👤 | `POST` | `/api/v1/openposition` | Openposition |
+| 👤 | `POST` | `/api/v1/orderbook` | Orderbook |
+| 👤 | `POST` | `/api/v1/orderstatus` | Orderstatus |
+| 👤 | `POST` | `/api/v1/ping` | Ping |
+| 👤 | `POST` | `/api/v1/placeorder` | Placeorder |
+| 👤 | `POST` | `/api/v1/placesmartorder` | Placesmartorder |
+| 👤 | `POST` | `/api/v1/positionbook` | Positionbook |
+| 👤 | `POST` | `/api/v1/splitorder` | Splitorder |
+| 👤 | `POST` | `/api/v1/tradebook` | Tradebook |
+
+_227 operations across 190 paths._

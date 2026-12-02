@@ -212,8 +212,38 @@ make, so:
 * No OpenAlgo code is copied, vendored or imported. OpenAlgo was used only as a **reference for the brokers' public wire protocols**:
   endpoint paths, field names, product/order-type vocabularies, checksum schemes and symbol formats. These are facts about third-party
   APIs, documented by the brokers themselves.
-* All ten adapters (`services/broker-gateway/broker_gateway/adapters/*`) are independent implementations behind our own
-  `BrokerAdapter` interface. ICICI Breeze has no OpenAlgo module and follows ICICI's public Breeze documentation.
+* All 41 adapters (`services/broker-gateway/broker_gateway/adapters/*`) are independent implementations behind our own
+  `BrokerAdapter` interface, checked against each broker's published API documentation.
+
+### Adapter families and login types
+
+| Family | Module | Brokers | Notes |
+|---|---|---|---|
+| Symphony XTS | `xts.py` | IIFL Securities, 5paisa XTS, Indiabulls, Wisdom Capital, Compositedge, Jainam, RMoney, *any XTS host* | `/interactive/user/session`, JSON orders, pipe-separated master via `POST {md}/instruments/master`; some brokers log in through a third-party redirect that POSTs the session back. |
+| Noren OMS | `noren.py` | Shoonya, Flattrade, Zebu, TradeSmart, *any Noren host* | `jData=` bodies; OAuth code → `GenAcsTok` with `sha256(client_id+secret+code)` (Bearer) or Flattrade's `jKey`. Zipped symbol masters per exchange. |
+| Retail OMS (oapi) | `oapi.py` | Pocketful, HDFC Sky, HDFC Securities | OAuth; the client ID comes from the token's JWT `sub`. |
+| Broker's own API | one module each | Zerodha, Upstox, Angel One, Dhan (+ sandbox), Fyers, Kotak Neo, ICICI Breeze, 5paisa, Alice Blue, Groww, Paytm Money, Motilal Oswal, m.Stock, Samco, IIFL Capital, Nuvama, INDmoney, Rupeezy, Arrow, Definedge, Firstock, Tradejini, Sahi, Nubra | Prices in paise for Sahi/Nubra; quantities in lots for Kite/Vortex on MCX and for Motilal - converted at the adapter edge. |
+
+`auth_type` drives the connect wizard and `/api/brokers/connections/{id}/login`: `oauth` (redirect; callback accepts GET/POST and a
+pending-login fallback when `state` is not echoed), `totp`, `token`, `api_key`, and `otp` (`POST …/otp` then login with the code).
+`HttpBrokerAdapter.__init_subclass__` guards every account method so nothing is sent without a session.
+
+### Instrument masters
+
+`broker_gateway/masters.py` turns each broker's master file into canonical `MasterRow`s (symbol, exchange, broker symbol, broker
+exchange, token, lot, tick, expiry, strike, type). A per-broker `MasterSpec` declares column aliases and hooks; readers handle CSV,
+JSON, ZIP, gzip and headerless/pipe layouts; expired contracts are dropped. Rows persist in `broker_instruments` (unique
+`(broker, symbol)`, indexed by token and broker symbol) and load into the process-wide `INDEX` used by `symbol_map()` (canonical →
+broker) and `from_broker()` (broker → canonical). Status lives in `SystemFlag broker_master:{broker}`. Refresh: after each login
+(`refresh_broker_master`), daily at 07:35–08:35 IST (`refresh_broker_masters`, once per broker in use), or on demand from the UI.
+`OrderRouter.adapter()` calls `adapter.prepare()`, which loads the index and, for `requires_master` brokers, refreshes a stale master
+(120 s timeout) or refuses to trade.
+
+### External order API
+
+`apps/api/app/routes/external.py`: `/api/v1/*` (OpenAlgo-compatible bodies, `apikey` in the body or `X-API-Key`), API-key management
+(`/api/account/api-keys`) and the approval queue (`/api/account/pending-orders`). Keys resolve to a user, a mode (paper/live) and
+optionally a broker connection; requests then use the same `OrderRouter` as the UI with `actor="api"`.
 * If you prefer to run OpenAlgo itself as a separate service, the `BrokerAdapter` interface can wrap its REST API. Running it as a
   separate, unmodified AGPL service keeps the obligations scoped to that service; take legal advice for your situation.
 
