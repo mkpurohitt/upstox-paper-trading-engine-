@@ -15,15 +15,23 @@ npm run render     # writes out/reel.mp4 and out/cover.png
 1. Save the recording as `voiceover.mp3` in this folder.
 2. Run `npm run render` again.
 
-The first run with a voice builds Whisper and downloads its model into
-`whisper/`, so it needs git, a C++ compiler, and access to github.com and
-huggingface.co. Everything runs on your machine; the recording is not uploaded.
-Each scene and every number is then re-timed to the spoken words, and the reel
-takes the length of the recording.
+The first run with a voice builds Whisper and downloads its speech model
+(1.5 GB) into `whisper/`, so it needs git, cmake, a C++ compiler, and access to
+github.com, huggingface.co and its download server us.aws.cdn.hf.co. Everything
+runs on your machine; the recording is not uploaded. Each scene and every number
+is then re-timed to the spoken words, and the reel takes the length of the
+recording.
 
-`npm run sync` prints the frame each number lands on, and lists any words it had
-to time by interpolation. The transcript is saved to `src/transcript.json`. If a
-word is off, correct its `start` there and render again. Set `WHISPER_MODEL`
+Behind a proxy, Node does not download the model by itself. Fetch it with curl:
+
+```bash
+curl -L -o whisper/ggml-medium.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin
+```
+
+`npm run sync` prints how much of the script was recognised, the frame each
+number lands on, and any words it timed from their neighbours. Below 60% it
+stops and changes nothing. The transcript is saved to `src/transcript.json`. If
+a word is off, correct its `start` there and render again. Set `WHISPER_MODEL`
 (for example `large-v3`) to use a different model; the default is `medium`.
 
 Without `voiceover.mp3`, the fallback timings in `src/data.ts` are used and

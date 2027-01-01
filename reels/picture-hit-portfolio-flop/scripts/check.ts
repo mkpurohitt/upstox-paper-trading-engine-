@@ -3,6 +3,7 @@ import { align } from "../src/align";
 import { BOX_OFFICE, DEC, FPS, MOVES, NIFTY_2026, NIFTY_MONTHLY, NIFTY_YEARLY, NOV, OCT, SCRIPT } from "../src/data";
 import { crore, indian, pct } from "../src/format";
 import { DURATION, cue, span, timing } from "../src/timing";
+import { parseNumber } from "../src/numbers";
 import type { TimedWord } from "../src/timing-types";
 import { fallbackScenes, splitWords } from "../src/words";
 
@@ -69,6 +70,14 @@ for (let i = 0; i < truth.length; i++) {
   heard.push({ ...w, text: MISHEARD[bare] ?? bare });
   if (bare === "duniya") heard.push({ text: "uh", start: w.end, end: w.end + 0.05 }); // and an extra one
 }
+const spoken: [string, string][] = [
+  ["sixteen", "16"], ["three", "3"], ["twenty twenty six", "2026"], ["twenty fifteen", "2015"], ["two thousand twenty seven", "2027"],
+  ["fifteen thousand five hundred", "15500"], ["one thousand nine hundred fifty", "1950"], ["nineteen hundred fifty", "1950"], ["nineteen fifty", "1950"],
+  ["twenty three", "23"], ["eleven point eight", "11.8"], ["one point five six", "1.56"],
+];
+ok("numbers written as words are understood", spoken.every(([w, n]) => parseNumber(w.split(" ")) === n));
+const stuck = align(Array.from({ length: 140 }, (_, i) => ({ text: ["the", "hi", "nahi"][i % 3], start: i * 0.4, end: i * 0.4 + 0.3 })));
+ok("a transcript stuck in a loop is rejected", stuck.confidence < 0.6, `${Math.round(stuck.confidence * 100)}% recognised`);
 const result = align(heard);
 const got = result.scenes.flatMap((s) => s.words);
 const worst = got.reduce(
