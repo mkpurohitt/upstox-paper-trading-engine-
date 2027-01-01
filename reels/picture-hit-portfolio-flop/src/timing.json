@@ -1,0 +1,787 @@
+{
+  "source": "fallback",
+  "duration": 54,
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 5,
+      "words": [
+        {
+          "text": "Box",
+          "start": 0,
+          "end": 0.126
+        },
+        {
+          "text": "office:",
+          "start": 0.126,
+          "end": 0.505
+        },
+        {
+          "text": "plus",
+          "start": 0.593,
+          "end": 0.719
+        },
+        {
+          "text": "16",
+          "start": 0.719,
+          "end": 1.035
+        },
+        {
+          "text": "percent.",
+          "start": 1.035,
+          "end": 1.287
+        },
+        {
+          "text": "Nifty:",
+          "start": 1.476,
+          "end": 1.729
+        },
+        {
+          "text": "minus",
+          "start": 1.817,
+          "end": 2.069
+        },
+        {
+          "text": "3",
+          "start": 2.069,
+          "end": 2.227
+        },
+        {
+          "text": "percent.",
+          "start": 2.227,
+          "end": 2.48
+        },
+        {
+          "text": "2026",
+          "start": 2.669,
+          "end": 3.3
+        },
+        {
+          "text": "mein",
+          "start": 3.3,
+          "end": 3.426
+        },
+        {
+          "text": "picture",
+          "start": 3.426,
+          "end": 3.805
+        },
+        {
+          "text": "hit",
+          "start": 3.805,
+          "end": 3.931
+        },
+        {
+          "text": "thi,",
+          "start": 3.931,
+          "end": 4.057
+        },
+        {
+          "text": "portfolio",
+          "start": 4.145,
+          "end": 4.524
+        },
+        {
+          "text": "flop.",
+          "start": 4.524,
+          "end": 4.65
+        }
+      ]
+    },
+    {
+      "id": "movies",
+      "start": 5,
+      "end": 12,
+      "words": [
+        {
+          "text": "India",
+          "start": 5.15,
+          "end": 5.415
+        },
+        {
+          "text": "ka",
+          "start": 5.415,
+          "end": 5.547
+        },
+        {
+          "text": "box",
+          "start": 5.547,
+          "end": 5.679
+        },
+        {
+          "text": "office",
+          "start": 5.679,
+          "end": 6.076
+        },
+        {
+          "text": "15,500",
+          "start": 6.076,
+          "end": 6.903
+        },
+        {
+          "text": "crore",
+          "start": 6.903,
+          "end": 7.168
+        },
+        {
+          "text": "ke",
+          "start": 7.168,
+          "end": 7.3
+        },
+        {
+          "text": "paar.",
+          "start": 7.3,
+          "end": 7.433
+        },
+        {
+          "text": "Ab",
+          "start": 7.631,
+          "end": 7.764
+        },
+        {
+          "text": "tak",
+          "start": 7.764,
+          "end": 7.896
+        },
+        {
+          "text": "ka",
+          "start": 7.896,
+          "end": 8.028
+        },
+        {
+          "text": "sabse",
+          "start": 8.028,
+          "end": 8.293
+        },
+        {
+          "text": "bada",
+          "start": 8.293,
+          "end": 8.558
+        },
+        {
+          "text": "saal.",
+          "start": 8.558,
+          "end": 8.69
+        },
+        {
+          "text": "Akeli",
+          "start": 8.889,
+          "end": 9.286
+        },
+        {
+          "text": "Ramayana",
+          "start": 9.286,
+          "end": 9.683
+        },
+        {
+          "text": "ne",
+          "start": 9.683,
+          "end": 9.815
+        },
+        {
+          "text": "duniya",
+          "start": 9.815,
+          "end": 10.08
+        },
+        {
+          "text": "bhar",
+          "start": 10.08,
+          "end": 10.212
+        },
+        {
+          "text": "mein",
+          "start": 10.212,
+          "end": 10.344
+        },
+        {
+          "text": "lagbhag",
+          "start": 10.344,
+          "end": 10.609
+        },
+        {
+          "text": "1,950",
+          "start": 10.609,
+          "end": 11.271
+        },
+        {
+          "text": "crore",
+          "start": 11.271,
+          "end": 11.535
+        },
+        {
+          "text": "kamaye.",
+          "start": 11.535,
+          "end": 11.8
+        }
+      ]
+    },
+    {
+      "id": "streak",
+      "start": 12,
+      "end": 19,
+      "words": [
+        {
+          "text": "Aur",
+          "start": 12.15,
+          "end": 12.349
+        },
+        {
+          "text": "Nifty?",
+          "start": 12.349,
+          "end": 12.746
+        },
+        {
+          "text": "Das",
+          "start": 13.043,
+          "end": 13.242
+        },
+        {
+          "text": "saal",
+          "start": 13.242,
+          "end": 13.44
+        },
+        {
+          "text": "lagataar",
+          "start": 13.44,
+          "end": 14.036
+        },
+        {
+          "text": "green.",
+          "start": 14.036,
+          "end": 14.234
+        },
+        {
+          "text": "2026",
+          "start": 14.532,
+          "end": 15.525
+        },
+        {
+          "text": "mein",
+          "start": 15.525,
+          "end": 15.723
+        },
+        {
+          "text": "streak",
+          "start": 15.723,
+          "end": 15.922
+        },
+        {
+          "text": "toot",
+          "start": 15.922,
+          "end": 16.12
+        },
+        {
+          "text": "gayi.",
+          "start": 16.12,
+          "end": 16.319
+        },
+        {
+          "text": "2015",
+          "start": 16.616,
+          "end": 17.609
+        },
+        {
+          "text": "ke",
+          "start": 17.609,
+          "end": 17.807
+        },
+        {
+          "text": "baad",
+          "start": 17.807,
+          "end": 18.006
+        },
+        {
+          "text": "pehla",
+          "start": 18.006,
+          "end": 18.403
+        },
+        {
+          "text": "red",
+          "start": 18.403,
+          "end": 18.601
+        },
+        {
+          "text": "saal.",
+          "start": 18.601,
+          "end": 18.8
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "start": 19,
+      "end": 25,
+      "words": [
+        {
+          "text": "Aur",
+          "start": 19.15,
+          "end": 19.361
+        },
+        {
+          "text": "baaki",
+          "start": 19.361,
+          "end": 19.784
+        },
+        {
+          "text": "duniya?",
+          "start": 19.784,
+          "end": 20.206
+        },
+        {
+          "text": "Korea",
+          "start": 20.523,
+          "end": 20.945
+        },
+        {
+          "text": "plus",
+          "start": 20.945,
+          "end": 21.157
+        },
+        {
+          "text": "23.",
+          "start": 21.157,
+          "end": 21.685
+        },
+        {
+          "text": "Japan",
+          "start": 22.001,
+          "end": 22.424
+        },
+        {
+          "text": "plus",
+          "start": 22.424,
+          "end": 22.635
+        },
+        {
+          "text": "21.",
+          "start": 22.635,
+          "end": 23.163
+        },
+        {
+          "text": "America",
+          "start": 23.48,
+          "end": 24.325
+        },
+        {
+          "text": "plus",
+          "start": 24.325,
+          "end": 24.536
+        },
+        {
+          "text": "6.",
+          "start": 24.536,
+          "end": 24.8
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "start": 25,
+      "end": 34,
+      "words": [
+        {
+          "text": "Paisa",
+          "start": 25.15,
+          "end": 25.458
+        },
+        {
+          "text": "bhaag",
+          "start": 25.458,
+          "end": 25.612
+        },
+        {
+          "text": "raha",
+          "start": 25.612,
+          "end": 25.92
+        },
+        {
+          "text": "tha",
+          "start": 25.92,
+          "end": 26.073
+        },
+        {
+          "text": "AI",
+          "start": 26.073,
+          "end": 26.381
+        },
+        {
+          "text": "aur",
+          "start": 26.381,
+          "end": 26.535
+        },
+        {
+          "text": "chip",
+          "start": 26.535,
+          "end": 26.689
+        },
+        {
+          "text": "stocks",
+          "start": 26.689,
+          "end": 26.843
+        },
+        {
+          "text": "ke",
+          "start": 26.843,
+          "end": 26.997
+        },
+        {
+          "text": "peeche.",
+          "start": 26.997,
+          "end": 27.305
+        },
+        {
+          "text": "India",
+          "start": 27.536,
+          "end": 27.844
+        },
+        {
+          "text": "mein",
+          "start": 27.844,
+          "end": 27.997
+        },
+        {
+          "text": "waise",
+          "start": 27.997,
+          "end": 28.305
+        },
+        {
+          "text": "bade",
+          "start": 28.305,
+          "end": 28.613
+        },
+        {
+          "text": "AI",
+          "start": 28.613,
+          "end": 28.921
+        },
+        {
+          "text": "stocks",
+          "start": 28.921,
+          "end": 29.075
+        },
+        {
+          "text": "the",
+          "start": 29.075,
+          "end": 29.229
+        },
+        {
+          "text": "hi",
+          "start": 29.229,
+          "end": 29.383
+        },
+        {
+          "text": "nahi.",
+          "start": 29.383,
+          "end": 29.69
+        },
+        {
+          "text": "Upar",
+          "start": 29.921,
+          "end": 30.229
+        },
+        {
+          "text": "se",
+          "start": 30.229,
+          "end": 30.383
+        },
+        {
+          "text": "mehenga",
+          "start": 30.383,
+          "end": 30.845
+        },
+        {
+          "text": "crude.",
+          "start": 30.845,
+          "end": 31.153
+        },
+        {
+          "text": "October",
+          "start": 31.384,
+          "end": 31.845
+        },
+        {
+          "text": "end",
+          "start": 31.845,
+          "end": 31.999
+        },
+        {
+          "text": "tak",
+          "start": 31.999,
+          "end": 32.153
+        },
+        {
+          "text": "Nifty:",
+          "start": 32.153,
+          "end": 32.461
+        },
+        {
+          "text": "minus",
+          "start": 32.569,
+          "end": 32.877
+        },
+        {
+          "text": "11.8",
+          "start": 32.877,
+          "end": 33.492
+        },
+        {
+          "text": "percent.",
+          "start": 33.492,
+          "end": 33.8
+        }
+      ]
+    },
+    {
+      "id": "twist",
+      "start": 34,
+      "end": 43,
+      "words": [
+        {
+          "text": "Phir",
+          "start": 34.15,
+          "end": 34.323
+        },
+        {
+          "text": "November",
+          "start": 34.323,
+          "end": 34.842
+        },
+        {
+          "text": "mein",
+          "start": 34.842,
+          "end": 35.015
+        },
+        {
+          "text": "AI",
+          "start": 35.015,
+          "end": 35.361
+        },
+        {
+          "text": "trade",
+          "start": 35.361,
+          "end": 35.707
+        },
+        {
+          "text": "toota.",
+          "start": 35.707,
+          "end": 36.053
+        },
+        {
+          "text": "Videshi",
+          "start": 36.312,
+          "end": 36.831
+        },
+        {
+          "text": "investors",
+          "start": 36.831,
+          "end": 37.35
+        },
+        {
+          "text": "ne",
+          "start": 37.35,
+          "end": 37.523
+        },
+        {
+          "text": "India",
+          "start": 37.523,
+          "end": 37.869
+        },
+        {
+          "text": "mein",
+          "start": 37.869,
+          "end": 38.042
+        },
+        {
+          "text": "daale",
+          "start": 38.042,
+          "end": 38.388
+        },
+        {
+          "text": "record",
+          "start": 38.388,
+          "end": 38.734
+        },
+        {
+          "text": "1.56",
+          "start": 38.734,
+          "end": 39.426
+        },
+        {
+          "text": "lakh",
+          "start": 39.426,
+          "end": 39.599
+        },
+        {
+          "text": "crore.",
+          "start": 39.599,
+          "end": 39.945
+        },
+        {
+          "text": "Nifty",
+          "start": 40.205,
+          "end": 40.551
+        },
+        {
+          "text": "ek",
+          "start": 40.551,
+          "end": 40.724
+        },
+        {
+          "text": "hi",
+          "start": 40.724,
+          "end": 40.897
+        },
+        {
+          "text": "mahine",
+          "start": 40.897,
+          "end": 41.416
+        },
+        {
+          "text": "mein",
+          "start": 41.416,
+          "end": 41.589
+        },
+        {
+          "text": "plus",
+          "start": 41.589,
+          "end": 41.762
+        },
+        {
+          "text": "13.4",
+          "start": 41.762,
+          "end": 42.454
+        },
+        {
+          "text": "percent.",
+          "start": 42.454,
+          "end": 42.8
+        }
+      ]
+    },
+    {
+      "id": "whatif",
+      "start": 43,
+      "end": 49,
+      "words": [
+        {
+          "text": "Ye",
+          "start": 43.15,
+          "end": 43.391
+        },
+        {
+          "text": "ek",
+          "start": 43.391,
+          "end": 43.631
+        },
+        {
+          "text": "November",
+          "start": 43.631,
+          "end": 44.353
+        },
+        {
+          "text": "hata",
+          "start": 44.353,
+          "end": 44.835
+        },
+        {
+          "text": "do,",
+          "start": 44.835,
+          "end": 45.075
+        },
+        {
+          "text": "toh",
+          "start": 45.244,
+          "end": 45.484
+        },
+        {
+          "text": "saal",
+          "start": 45.484,
+          "end": 45.725
+        },
+        {
+          "text": "hota:",
+          "start": 45.725,
+          "end": 46.206
+        },
+        {
+          "text": "minus",
+          "start": 46.375,
+          "end": 46.856
+        },
+        {
+          "text": "14.6",
+          "start": 46.856,
+          "end": 47.819
+        },
+        {
+          "text": "percent.",
+          "start": 47.819,
+          "end": 48.3
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "start": 49,
+      "end": 54,
+      "words": [
+        {
+          "text": "2027",
+          "start": 49.2,
+          "end": 50.037
+        },
+        {
+          "text": "mein",
+          "start": 50.037,
+          "end": 50.204
+        },
+        {
+          "text": "kya",
+          "start": 50.204,
+          "end": 50.371
+        },
+        {
+          "text": "hit",
+          "start": 50.371,
+          "end": 50.539
+        },
+        {
+          "text": "hoga:",
+          "start": 50.539,
+          "end": 50.874
+        },
+        {
+          "text": "picture",
+          "start": 50.991,
+          "end": 51.493
+        },
+        {
+          "text": "ya",
+          "start": 51.493,
+          "end": 51.66
+        },
+        {
+          "text": "portfolio?",
+          "start": 51.66,
+          "end": 52.162
+        },
+        {
+          "text": "Comment",
+          "start": 52.413,
+          "end": 52.748
+        },
+        {
+          "text": "mein",
+          "start": 52.748,
+          "end": 52.915
+        },
+        {
+          "text": "batao.",
+          "start": 52.915,
+          "end": 53.25
+        }
+      ]
+    }
+  ]
+}

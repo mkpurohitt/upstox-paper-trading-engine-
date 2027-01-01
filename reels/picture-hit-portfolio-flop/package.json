@@ -1,0 +1,38 @@
+{
+  "name": "picture-hit-portfolio-flop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "9:16 Instagram Reel: India's record 2026 box office vs the Nifty 50's first negative year since 2015",
+  "type": "module",
+  "scripts": {
+    "assets": "tsx scripts/make-assets.ts",
+    "sync": "tsx scripts/sync.ts",
+    "prep": "npm run assets && npm run sync",
+    "studio": "npm run prep && remotion studio",
+    "render": "npm run prep && npm run render:video && npm run render:cover",
+    "render:video": "remotion render Reel out/reel.mp4",
+    "render:cover": "remotion still Cover out/cover.png",
+    "stills": "tsx scripts/stills.ts",
+    "check": "tsc --noEmit && tsx scripts/check.ts",
+    "audit": "tsx scripts/audit.ts"
+  },
+  "dependencies": {
+    "@fontsource/anton": "6.0.2",
+    "@fontsource/mukta": "6.0.0",
+    "@remotion/bundler": "4.0.553",
+    "@remotion/cli": "4.0.553",
+    "@remotion/fonts": "4.0.553",
+    "@remotion/install-whisper-cpp": "4.0.553",
+    "@remotion/renderer": "4.0.553",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.18",
+    "typescript": "5.9.3"
+  }
+}

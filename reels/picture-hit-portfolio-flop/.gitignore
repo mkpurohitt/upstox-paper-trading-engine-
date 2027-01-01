@@ -1,0 +1,6 @@
+node_modules/
+out/
+whisper/
+public/
+voiceover.mp3
+src/transcript.json
